@@ -1,668 +1,678 @@
 <!DOCTYPE html>
-<html lang="th" class="shadow-none">
+<html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[TEST] Sunstory4 - ระบบจำลองทดสอบ</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TS Shop – รับซ่อมมือถือ เช็กคิวออนไลน์</title>
+<meta name="description" content="TS Shop ร้านซ่อมมือถือ กบินทร์บุรี แถวหนองอนามัย ปากซอย 3 เช็กคิวซ่อมออนไลน์ได้">
+<meta name="theme-color" content="#060D20">
+<link rel="canonical" href="https://ts-shop.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TS Shop">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="TS Shop – รับซ่อมมือถือ กบินทร์บุรี">
+<meta property="og:description" content="แถวหนองอนามัย ปากซอย 3 · เช็กคิวซ่อมออนไลน์ได้ ไม่ต้องโทรถาม">
+<meta property="og:url" content="https://ts-shop.pages.dev/">
+<meta property="og:image" content="https://ts-shop.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TS Shop – รับซ่อมมือถือ กบินทร์บุรี">
+<meta name="twitter:description" content="แถวหนองอนามัย ปากซอย 3 · เช็กคิวซ่อมออนไลน์ได้ ไม่ต้องโทรถาม">
+<meta name="twitter:image" content="https://ts-shop.pages.dev/og-image.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Mitr:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#DCEBFF;--bg2:#C8DCF7;--card:#F6FAFF;--ink:#060D20;--mute:#46567A;--line:#AFC6E8;--brand:#FF5C7A;--brandT:#C62A4C;--brand2:#FF5C7A;--on:#060D20;--glow:rgba(255,92,122,.25);--hero:#060D20;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#060D20;--bg2:#0E1A38;--card:#0A1430;--ink:#DCEBFF;--mute:#8FA3C7;--line:#1C2C56;--brand:#FF5C7A;--brandT:#FF5C7A;--brand2:#FF5C7A;--on:#060D20;--glow:rgba(255,92,122,.3);--hero:#0E1A38}}
+:root[data-theme="dark"]{--bg:#060D20;--bg2:#0E1A38;--card:#0A1430;--ink:#DCEBFF;--mute:#8FA3C7;--line:#1C2C56;--brand:#FF5C7A;--brandT:#FF5C7A;--brand2:#FF5C7A;--on:#060D20;--glow:rgba(255,92,122,.3);--hero:#0E1A38}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Prompt","Noto Sans Thai",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;padding:0 16px 104px}
+h2{font-size:19px;margin:0 0 12px}
+h1,h2,h3{font-family:"Mitr","Prompt",sans-serif;font-weight:500}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.hint{font-size:13px;color:var(--mute);margin-top:10px}
 
-    <!-- Canvas Confetti (เอฟเฟกต์พลุฉลองตอนผ่อนครบ) -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    
-    <style>
-        *, ::before, ::after { box-shadow: none !important; filter: none !important; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        body { 
-            font-family: 'Kanit', sans-serif; 
-            background-color: #fff0f3;
-            background-image: radial-gradient(#ff9bb3 1.8px, transparent 1.8px);
-            background-size: 24px 24px;
-            color: #5a4a5e; 
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 20px 16px;
-            position: relative; 
-            overflow-x: hidden;
-        }
+/* hero */
+.hero{position:relative;overflow:hidden;margin:12px 0 16px;border-radius:16px;padding:22px 20px 20px;background:var(--hero);color:#fff}
+.brand{font-weight:700;font-size:15px;letter-spacing:.3px;display:flex;align-items:center;gap:8px;position:relative}
+.brand b{width:26px;height:26px;border-radius:8px;background:#fff;color:#1f5bff;display:grid;place-items:center;font-size:15px}
+.hero h1{position:relative;font-size:31px;line-height:1.2;margin:22px 0 8px;max-width:12em}
+.hero p{position:relative;margin:0 0 18px;opacity:.9;font-size:14px;max-width:22em}
+.cta{position:relative;display:flex;gap:10px}
+.cta button{padding:12px 16px;border-radius:10px;border:0;font:600 14px "Prompt",sans-serif}
+.cta .p{background:#fff;color:#2a0a6b}.cta .s{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center}
+.stat strong{display:block;font-size:20px;font-weight:700;color:var(--brandT)}.stat span{font-size:12px;color:var(--mute)}
 
-        .main-container {
-            width: 100%; max-width: 480px; background: #ffffff; border-radius: 2rem;
-            border: 2px solid #ffffff !important; padding: 24px; display: flex; flex-direction: column;
-            gap: 16px; position: relative; overflow: hidden; z-index: 10;
-        }
+/* cards & forms */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
+input{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn{display:block;width:100%;margin-top:16px;padding:15px;border:0;border-radius:10px;background:var(--brand);color:var(--on);font:600 16px "Prompt",sans-serif;text-align:center;text-decoration:none}
+.err{color:#e5484d;margin-top:10px;font-size:14px}
 
-        .brand-header-box { background: linear-gradient(135deg, #fff5f8, #ffe6ed); border: 2px solid #ffffff !important; border-radius: 1.25rem; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .sunstory-title { font-size: 1.7rem; font-weight: 700; line-height: 1.3; display: flex; align-items: center; }
-        .jump-letter { display: inline-block; position: relative; background: linear-gradient(135deg, #ff5277 0%, #c75b80 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .d-9 { margin-left: 5px; font-size: 1.3rem; }
-        .sunstory-slogan { font-size: 0.75rem; color: #a86b81; margin-top: 6px; font-weight: 500; line-height: 1.4; }
-        
-        .brand-image-frame { width: 75px; height: 75px; border-radius: 1rem; overflow: hidden; border: 2px solid #ffffff !important; flex-shrink: 0; background-color: #fff; cursor: pointer; }
-        .info-card { background: #ffffff; border-radius: 1.25rem; padding: 16px; border: 2px solid #ffffff !important; line-height: 1.7; position: relative; overflow: hidden; }
-        .watermark-icon { position: absolute; bottom: 5px; right: 10px; font-size: 4rem; color: rgba(255, 82, 119, 0.06); pointer-events: none; z-index: 0; }
-        .card-content-inner { position: relative; z-index: 1; }
+/* queue result */
+.q{display:flex;align-items:center;gap:18px;background:var(--hero);color:#fff;border-radius:14px;padding:20px;margin-bottom:14px}
+.ring{position:relative;width:128px;height:128px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .t{stroke:rgba(255,255,255,.2)}.ring .v{stroke:#fff;stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring strong{font-size:38px;line-height:1;font-weight:700}.ring small{font-size:11px;opacity:.8}
+.q h3{margin:0 0 4px;font-size:18px}.q p{margin:0;font-size:13px;opacity:.85}
+.steps{list-style:none;padding:0;margin:4px 0 0}
+.steps li{display:flex;gap:12px;align-items:center;padding:7px 0;color:var(--mute);font-size:15px}
+.steps i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none}
+.steps li.done{color:var(--ink)}.steps li.done i{background:var(--brand);border-color:var(--brandT)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now i{border-color:var(--brandT);background:var(--brand2);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--glow)}100%{box-shadow:0 0 0 10px transparent}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.price{font-weight:700;color:var(--brandT);white-space:nowrap}
 
-        .btn-main { background: linear-gradient(135deg, #ff5277, #d87093); color: white; width: 100%; padding: 16px; border-radius: 1.25rem; font-weight: 600; font-size: 1rem; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform 0.2s; }
-        .btn-main:active { transform: scale(0.98); }
-        .btn-back { background: #ffe5ed; color: #c75b80; width: 100%; padding: 12px; border-radius: 1.25rem; font-weight: 600; font-size: 0.9rem; border: 1px solid #ffffff !important; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; }
+/* shop */
+.chips{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
+.chip{padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--mute);font:500 14px "Prompt",sans-serif;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brandT);color:var(--on)}
+.item{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.thumb{width:78px;height:110px;flex:none;border-radius:10px;position:relative;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)}
+.thumb:before{content:"";position:absolute;top:6px;left:50%;width:22px;height:5px;margin-left:-11px;border-radius:9px;background:rgba(0,0,0,.5)}
+.item h3{margin:0;font-size:16px;font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--bg2);color:var(--brandT);margin:6px 4px 0 0}
+.tag.low{background:#fff1e0;color:#b45309}.tag.out{background:transparent;border:1px solid var(--mute);color:var(--mute)}
+.item .price{font-size:19px;margin-top:6px;display:block}
+.item a{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:12px;background:#06c755;color:#fff;font-size:13px;font-weight:600;text-decoration:none}
 
-        .hidden-page { display: none !important; }
-        
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(90, 74, 94, 0.6); display: flex; justify-content: center; align-items: center; z-index: 100; padding: 16px; backdrop-filter: blur(3px); }
-        .modal-content { background: white; border-radius: 1.5rem; width: 100%; max-width: 400px; padding: 24px; border: 2px solid #ffffff !important; }
-        
-        .admin-input { width: 100%; padding: 12px; border: 1px solid #ffffff !important; border-radius: 0.75rem; font-family: 'Kanit', sans-serif; font-size: 1rem; margin-top: 6px; outline: none; color: #5a4a5e; background-color: #fff9fa; }
-        .admin-tab-btn { flex: 1; padding: 10px; text-align: center; font-weight: 600; font-size: 0.85rem; border-radius: 0.75rem; background: #ffe5ed; color: #a86b81; border: 1px solid #ffffff !important; cursor: pointer; transition: all 0.2s; }
-        .admin-tab-btn.active { background: linear-gradient(135deg, #ff5277, #d87093); color: white; border-color: #ffffff !important; }
+/* reviews */
+.stars{color:#f5b301;letter-spacing:2px}
+.starpick{display:flex;gap:2px}.starpick button{border:0;background:none;font-size:32px;line-height:1;color:#f5b301;padding:2px}
+textarea{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid var(--brand);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn2{padding:13px;border:1.5px solid var(--brand);border-radius:10px;color:var(--brandT);font:600 15px "Prompt",sans-serif;text-align:center;text-decoration:none}
+.btn[hidden]{display:none}
+.chips2{position:relative;display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:1px solid var(--line);border-radius:10px;padding:12px}
+.opt b{display:block;font-family:"Mitr","Prompt",sans-serif;font-weight:500;font-size:19px;color:var(--brandT)}
+.opt span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--mute)}
+.tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Prompt",sans-serif;text-align:left}
+.tile svg{width:26px;height:26px;stroke:var(--brandT);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:2px}
+.tile small{font-weight:400;color:var(--mute);font-size:12px}
+.open{position:relative;display:inline-block;margin:0;padding:3px 12px;border-radius:99px;background:rgba(255,255,255,.18);font-size:12px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.how div{background:var(--bg2);border-radius:10px;padding:12px;font-size:14px;line-height:1.45}
+.how b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--on);margin-bottom:6px;font-size:13px}
+.find{display:flex;gap:8px;margin-bottom:12px}.find input{flex:2}.find select{flex:1.3}
+.link{background:none;border:0;color:var(--brandT);font:600 14px "Prompt",sans-serif;padding:10px 0 0}
+.sec{font-size:13px;font-weight:600;color:var(--mute);margin:18px 2px 8px;letter-spacing:.3px}
+.logo{width:30px;height:30px;flex:none}
+.tag2{position:relative;font-size:12px;opacity:.78;margin:2px 0 0 38px}
+.mb{display:flex;align-items:center;gap:8px;margin:16px 2px 12px;font-weight:700}
+.mb svg,footer svg{width:28px;height:28px;flex:none}
+footer svg{display:block;margin:0 auto 6px}
+.ann{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--bg2);color:var(--brandT);font-size:14px;font-weight:500;text-align:center}
+.ann[hidden]{display:none}
+select{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.est{margin-top:14px;padding:14px;border-radius:10px;background:var(--bg2);font-size:15px}.est .price{font-size:22px}
+details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}
+summary{font-weight:500;cursor:pointer}details p{margin:8px 0 0;color:var(--mute);font-size:14px}
+.verified{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--bg2);color:var(--brandT);margin-left:6px}
 
-        .glow-red-text { color: #dc2626; font-weight: bold; }
-        .fab-main { position: fixed; bottom: 20px; right: 20px; z-index: 99; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #ff5277, #d87093); color: white; display: flex; justify-content: center; align-items: center; font-size: 24px; cursor: pointer; border: 2px solid white; box-shadow: 0 4px 10px rgba(255, 82, 119, 0.3) !important; }
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border:0;border-radius:10px;background:none;color:var(--mute);font:500 12px "Prompt",sans-serif}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{color:var(--brandT);background:var(--bg2)}
+section[hidden]{display:none}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:20px}
+@media (prefers-reduced-motion:reduce){.ring .v{transition:none}.steps li.now i{animation:none}}
 
-        .stamp-effect { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(3); opacity: 0; font-size: 5rem; color: #ff5277; z-index: 50; pointer-events: none; }
-        .stamp-animate { animation: stampIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-        @keyframes stampIn { 0% { transform: translate(-50%, -50%) scale(3); opacity: 0; } 40% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; } 60% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
-    </style>
+/* ===== v3: คมชัด ไม่ฟุ้ง + รองรับมือถือ/แท็บเล็ต/เดสก์ท็อป ===== */
+.card,.tile,.stat,.item,.opt,.how div,.est,.ann,.q,details,.thumb{border-radius:8px}
+.hero{border-radius:10px;color:#DCEBFF;border:1px solid var(--line)}
+.btn,.btn2,input,select,textarea,.cta button,nav button,.chip{border-radius:6px}
+.btn{background:var(--brand);color:var(--on)}
+.cta .p{background:var(--brand);color:#060D20}
+.cta .s{background:transparent;color:#DCEBFF;border:1.5px solid #DCEBFF}
+.hero p{opacity:1;color:#B9CDEB}
+.open{background:rgba(220,235,255,.12);color:#DCEBFF;border-radius:6px}
+.q{color:#DCEBFF}
+.ring .t{stroke:rgba(220,235,255,.2)}.ring .v{stroke:var(--brand)}
+.verified,.tag{border-radius:4px}
+.steps li.now i{background:var(--brand)}
+nav{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.chk{margin-top:2px}
+.ck{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+.ck input{width:20px;height:20px;margin:0;padding:0;flex:none;accent-color:var(--brand)}
+.ck:has(input:checked){border-color:var(--brand);background:var(--bg2)}
+.hero-side{display:none}
+#t-repair{max-width:640px;margin:0 auto}
+@media (min-width:720px){
+  main{max-width:1080px;padding:84px 24px 48px}
+  nav{top:0;bottom:auto;justify-content:center;gap:6px;padding:10px 24px;border-top:0;border-bottom:1px solid var(--line)}
+  nav button{flex:0 0 auto;flex-direction:row;gap:8px;padding:10px 18px;font-size:15px}
+  nav button[aria-selected="true"]{background:var(--brand);color:var(--on)}
+  .tiles{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+  .tiles .tile:last-child:nth-child(odd){grid-column:auto}
+  .stats{gap:14px}.stat{padding:20px 12px}.stat strong{font-size:32px}.stat span{font-size:14px}
+  .hero{padding:34px 32px}.hero h1{font-size:44px}.hero p{font-size:17px}
+  .card{padding:22px}
+  #phones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .item{margin-bottom:0}
+  footer{margin-top:32px}
+}
+@media (min-width:960px){
+  .hero{display:grid;grid-template-columns:1.25fr .85fr;column-gap:40px;align-items:center}
+  .hero>*{grid-column:1}
+  .hero .hero-side{display:block;grid-column:2;grid-row:1/span 6}
+  #t-home{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #t-home>*{margin-bottom:0}
+  #t-home>.hero,#t-home>.stats,#t-home>.tiles{grid-column:1/-1}
+  #t-home>.stats{order:1}#t-home>.tiles{order:2}#t-home>#fastCard{order:3}#t-home>.howCard{order:4}#t-home>.revCard{order:5}#t-home>.two{order:6;grid-column:1/-1;max-width:420px;margin:0 auto}
+  #t-fix{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #t-fix>*{margin-bottom:0}
+  #t-fix>#bookWrap{grid-column:2;grid-row:1/span 2}
+  #t-fix>.estCard{grid-column:1}#t-fix>.priceCard{grid-column:1}
+  #bookWrap>.card{margin-bottom:16px}
+  #t-info{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #t-info>*{margin-bottom:0}
+  #t-info>.contactCard{order:1}#t-info>.faqCard{order:2}#t-info>.sec{order:3;grid-column:1/-1;margin:12px 2px 0}
+  #t-info>.revFull{order:4}#t-info>.writeCard{order:5}
+  .hs-label{font-size:12px;color:#8FA3C7;margin-bottom:8px;letter-spacing:.3px}
+  .hs-card{background:#0A1430;border:1px solid #1C2C56;border-radius:10px;padding:18px;color:#DCEBFF}
+  .hs-code{font-family:"Mitr","Prompt",sans-serif;font-size:28px;line-height:1.1}
+  .hs-q{margin:4px 0 12px;color:#FF5C7A;font-weight:600}
+  .hs-steps{list-style:none;margin:0;padding:0}
+  .hs-steps li{display:flex;gap:10px;align-items:center;padding:5px 0;color:#8FA3C7;font-size:14px}
+  .hs-steps li:before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #1C2C56;flex:none}
+  .hs-steps li.d{color:#DCEBFF}.hs-steps li.d:before{background:#FF5C7A;border-color:#FF5C7A}
+  .hs-steps li.n{color:#DCEBFF;font-weight:600}.hs-steps li.n:before{border-color:#FF5C7A}
+}
+</style>
 </head>
-<body class="shadow-none">
-
-    <div class="fab-main" onclick="openContactModal()"><i class="fa-solid fa-headset"></i></div>
-
-    <!-- Modals -->
-    <div id="contact-modal" class="modal-overlay hidden-page">
-        <div class="modal-content text-center !max-w-sm">
-            <div class="flex justify-between items-center mb-4"><h2 class="text-lg font-bold text-[#ff5277]">🎧 ช่องทางติดต่อแอดมิน</h2><button onclick="closeContactModal()" class="text-[#a86b81] text-xl"><i class="fa-solid fa-xmark"></i></button></div>
-            <div class="flex flex-col gap-3">
-                <div class="bg-[#ffe5ed] text-[#c75b80] w-full py-4 rounded-xl text-base font-bold">โหมดทดสอบ: ปิดลิงก์ติดต่อจริง</div>
-            </div>
-        </div>
+<body>
+<main>
+<div class="ann" id="ann" hidden></div>
+<section id="t-home">
+  <div class="hero">
+    <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="144" fill="#fff"/><g fill="#7c2ae8"><rect x="88" y="118" width="336" height="58" rx="7"/><rect x="128" y="118" width="70" height="276" rx="7"/><path transform="matrix(0.12354 0 0 -0.12354 225.339 391.035)" d="M704 -24C1108 -24 1339 154 1339 466C1339 704 1194 836 852 899L732 921C577 949 510 987 510 1058C510 1133 592 1186 709 1186C833 1186 916 1122 926 1018H1308C1298 1330 1073 1514 701 1514C339 1514 92 1321 92 1038C92 817 248 664 536 609L684 581C852 549 928 507 928 435C928 357 840 304 709 304C558 304 463 375 457 496H64C64 161 291 -24 704 -24Z"/></g></svg><span id="bn1">TS</span> <span id="bn2" style="font-weight:400;opacity:.85">Shop</span></div>
+    <div class="chips2"><div class="open" id="openchip" hidden></div><div class="open" id="qchip" hidden></div></div>
+    <h1 id="heroT">ร้านซ่อมมือถือ<br>กบินทร์บุรี</h1>
+    <p id="heroS">แถวหนองอนามัย ปากซอย 3<br>เปลี่ยนจอด่วน 2–3 ชั่วโมง ถ้ามีอะไหล่ · เช็กคิวออนไลน์ได้</p>
+    <div class="cta"><button class="p" data-go="repair">เช็กคิวซ่อม</button><button class="s" data-go="fix">ประเมินราคาซ่อม</button></div>
+    <div class="hero-side" aria-hidden="true"><div class="hs-label">ตัวอย่างหน้าสถานะที่ลูกค้าเห็น</div><div class="hs-card"><div class="hs-code">R-1045</div><div class="hs-q">อีก 3 คิวถึงคุณ</div><ul class="hs-steps"><li class="d">รับเครื่อง</li><li class="n">ตรวจเช็ก</li><li>กำลังซ่อม</li><li>ซ่อมเสร็จ</li></ul></div></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong id="statjobs">30+</strong><span id="st1l">เครื่องที่ซ่อมแล้ว</span></div>
+    <div class="stat"><strong id="st2v">2–3 ชม.</strong><span id="st2l">เปลี่ยนจอ (มีอะไหล่)</span></div>
+    <div class="stat"><strong id="statwar">7–15 วัน</strong><span id="st3l">รับประกันงานซ่อม</span></div>
+  </div>
+  <div class="card" id="fastCard"><h2 id="fastT">เปลี่ยนจอ</h2>
+    <div class="two2">
+      <div class="opt"><b id="fastAt">2–3 ชั่วโมง</b><span id="fastAd">มีอะไหล่ในร้าน ซ่อมด่วนได้เลย</span></div>
+      <div class="opt"><b id="fastBt">2–4 วัน</b><span id="fastBd">ถ้าไม่มีอะไหล่ รอตามกำหนดของมาส่ง</span></div>
     </div>
+    <div class="hint" id="fastN">ตรวจเช็กเครื่องก่อนส่งมอบทุกครั้ง</div>
+    <button class="link" data-go="fix">ประเมินราคาเปลี่ยนจอ →</button></div>
+  <div class="tiles">
+    <button class="tile" data-go="repair"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>เช็กคิวซ่อม<small>ดูว่าอีกกี่คิว</small></button>
+    <button class="tile" data-go="fix"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.7 2.7-2.4-.6-.6-2.4z"/></svg>ประเมินราคาซ่อม<small>รู้ราคาและเวลาก่อนมา</small></button>
+    <button class="tile" data-go="info"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>ติดต่อร้าน<small>ที่อยู่ เวลา โทร ไลน์</small></button>
+    <button class="tile" data-go="shop"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>มือถือขาย<small>ค้นหา เรียงตามราคา</small></button>
+  </div>
+  <div class="card howCard"><h2>ซ่อมง่ายใน 4 ขั้น</h2><div class="how">
+    <div><b>1</b><span id="hw1">นำเครื่องมาที่ร้านหรือนัดหมายล่วงหน้า</span></div>
+    <div><b>2</b><span id="hw2">ตรวจเช็กและแจ้งราคาก่อนซ่อม</span></div>
+    <div><b>3</b><span id="hw3">ซ่อมแล้วตรวจเช็กเครื่องก่อนส่งมอบ ดูคิวออนไลน์ได้</span></div>
+    <div><b>4</b><span id="hw4">รับเครื่องพร้อมรับประกันงานซ่อม</span></div></div></div>
+  <div class="card revCard"><h2>รีวิวจากลูกค้า</h2><div id="revprev"></div><button class="link" data-go="info">ดูรีวิวทั้งหมด →</button></div>
+  <div class="two"><a class="btn2" id="h-tel">โทรหาร้าน</a><a class="btn2" id="h-line" target="_blank" rel="noopener">ทักไลน์</a></div>
+</section>
 
-    <div id="login-modal" class="modal-overlay hidden-page">
-        <div class="modal-content">
-            <div class="flex justify-between items-center mb-4"><h2 class="text-lg font-bold text-[#ff5277]">🐰 แอดมิน (โหมดทดสอบ)</h2><button onclick="closeModals()" class="text-[#a86b81] text-xl"><i class="fa-solid fa-xmark"></i></button></div>
-            <div class="mb-4"><label class="text-xs font-bold text-[#a86b81]">กรอกรหัสแอดมิน :</label><input type="text" id="admin-id-input" class="admin-input uppercase text-center font-bold text-lg" placeholder="พิมพ์อะไรก็ได้"></div>
-            <button id="btn-login" onclick="checkPassword()" class="btn-main py-2">เข้าสู่ระบบ TEST</button>
-        </div>
+<section id="t-fix" hidden>
+  <div class="card estCard"><h2>ประเมินราคาซ่อม</h2>
+    <label for="eb">ยี่ห้อ</label><select id="eb"><option value="0">iPhone</option><option value="1">Samsung</option><option value="2">OPPO / vivo / Xiaomi / อื่น ๆ</option></select>
+    <label>อาการที่ต้องซ่อม (เลือกได้หลายข้อ)</label><div class="chk" id="eiList"></div>
+    <div class="est" id="est" role="status"></div></div>
+  <div class="card priceCard"><h2>ราคาซ่อมเบื้องต้น</h2><div id="prices"></div><div class="hint">ราคาจริงขึ้นกับรุ่นและอาการ ร้านจะแจ้งราคาก่อนซ่อมทุกครั้ง</div></div>
+  <div id="bookWrap">
+  <div class="card" id="guideCard"><h2>วิธีจองคิว</h2><div class="how">
+    <div><b>1</b><span id="hg1">เลือกอาการที่ต้องซ่อม เลือกได้มากกว่า 1 อย่าง</span></div>
+    <div><b>2</b><span id="hg2">กรอกชื่อ เบอร์โทร และรุ่นมือถือ</span></div>
+    <div><b>3</b><span id="hg3">กดจองคิว ระบบให้รหัสงานทันที แคปหน้าจอเก็บไว้</span></div>
+    <div><b>4</b><span id="hg4">ถ้ามีมัดจำ สแกน QR จ่าย แล้วกดส่งสลิปทางไลน์ ร้านจะเปิดคิวให้</span></div></div></div>
+  <div class="card"><h2>จองคิวซ่อม</h2>
+    <p class="sub">จองแล้วได้รหัสงานและ QR ทันที ใช้เช็กคิวและสถานะได้เลย</p>
+    <div id="bkform">
+      <label for="bkname">ชื่อ</label><input id="bkname" autocomplete="name" placeholder="เช่น คุณสมชาย">
+      <label for="bkphone">เบอร์โทร</label><input id="bkphone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="เช่น 0812345678">
+      <label for="bkmodel">รุ่นมือถือ</label><input id="bkmodel" placeholder="เช่น iPhone 12">
+      <label>อาการที่ต้องซ่อม (เลือกได้หลายข้อ)</label><div class="chk" id="bkList"></div>
+      <div class="est" id="bkdep" hidden></div>
+      <label for="bkdate">วันที่สะดวกนำเครื่องมา</label><input id="bkdate" type="date">
+      <button class="btn" id="bkbtn">จองคิว</button><div class="err" id="bkmsg" role="alert"></div>
+      <div class="hint">ไม่สะดวกจองในเว็บ? <a id="bk-line" target="_blank" rel="noopener" style="color:var(--brandT)">ทักไลน์ร้าน</a></div>
     </div>
+    <div id="bkdone" hidden></div>
+  </div>
+  </div>
+</section>
 
-    <div id="slip-modal" class="modal-overlay hidden-page">
-        <div class="modal-content text-center !max-w-md">
-            <div class="flex justify-between items-center mb-3"><h2 class="text-base font-bold text-[#ff5277]">🖼️ ตรวจสอบรูปสลิป</h2><button onclick="closeSlipModal()" class="text-[#a86b81] text-xl"><i class="fa-solid fa-xmark"></i></button></div>
-            <div class="bg-[#fff9fa] p-2 rounded-xl border border-[#ffffff] mb-3"><img id="slip-img-preview" src="" alt="Slip" class="w-full rounded-lg max-h-[70vh] object-contain mx-auto"></div>
-            <button onclick="closeSlipModal()" class="btn-main !py-2 !text-sm">ปิดหน้าต่าง</button>
-        </div>
-    </div>
+<section id="t-repair" hidden>
+  <div class="mb"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="144" style="fill:var(--brand)"/><g fill="#fff"><rect x="88" y="118" width="336" height="58" rx="7"/><rect x="128" y="118" width="70" height="276" rx="7"/><path transform="matrix(0.12354 0 0 -0.12354 225.339 391.035)" d="M704 -24C1108 -24 1339 154 1339 466C1339 704 1194 836 852 899L732 921C577 949 510 987 510 1058C510 1133 592 1186 709 1186C833 1186 916 1122 926 1018H1308C1298 1330 1073 1514 701 1514C339 1514 92 1321 92 1038C92 817 248 664 536 609L684 581C852 549 928 507 928 435C928 357 840 304 709 304C558 304 463 375 457 496H64C64 161 291 -24 704 -24Z"/></g></svg><span id="bnmb">TS Shop</span></div>
+  <div class="card">
+    <h2>เช็กสถานะงานซ่อม</h2>
+    <p class="sub" id="guideCheck">ใส่รหัสงานที่ได้ตอนจอง (เช่น R-1047) กับเบอร์โทร 4 ตัวท้าย แล้วกดดูสถานะ</p>
+    <label for="job">เลขงานซ่อม (อยู่บนใบรับเครื่อง)</label>
+    <input id="job" placeholder="เช่น R-1045" autocapitalize="characters">
+    <label for="ph">เบอร์โทร 4 ตัวท้าย</label>
+    <input id="ph" inputmode="numeric" maxlength="4" placeholder="เช่น 5678">
+    <button class="btn" id="go">ดูสถานะ</button>
+    <div class="hint" id="demohint">ลองข้อมูลตัวอย่าง: R-1045 / 5678</div>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+  <div id="result"></div>
+</section>
 
-    <div class="main-container">
-        <!-- หน้า 1 (Home) -->
-        <div id="page-1" class="flex flex-col gap-4 transition-opacity duration-300">
-            <div class="brand-header-box">
-                <div>
-                    <h1 class="sunstory-title">
-                        <span class="jump-letter">T</span><span class="jump-letter">E</span><span class="jump-letter">S</span><span class="jump-letter">T</span>
-                        <i class="fa-solid fa-vial jump-letter d-9"></i>
-                    </h1>
-                    <p class="sunstory-slogan">"หน้านี้สำหรับทดสอบระบบ 100% ไม่กวนของจริง"</p>
-                </div>
-                <div class="brand-image-frame" onclick="openLoginModal()" title="คลิกเข้าหลังบ้านแอดมิน">
-                    <div class="w-full h-full bg-[#ff5277] text-white flex justify-center items-center font-bold text-sm">TEST</div>
-                </div>
-            </div>
-            
-            <button onclick="openPage3()" class="btn-main mt-4"><span>🔍 จำลองเช็กยอด & แนบสลิป</span></button>
-        </div>
+<section id="t-shop" hidden>
+  <div class="find"><input id="q" type="search" placeholder="ค้นหารุ่น เช่น iPhone" aria-label="ค้นหารุ่น"><select id="sortby" aria-label="เรียงตาม"><option value="">เรียงตาม</option><option value="asc">ราคาต่ำ→สูง</option><option value="desc">ราคาสูง→ต่ำ</option></select></div>
+  <div class="chips" id="chips"></div>
+  <div id="phones"></div>
+</section>
 
-        <!-- หน้า 3 (เช็กยอด) -->
-        <div id="page-3" class="hidden-page flex flex-col gap-4 pt-2">
-            <div class="text-center pb-1"><h2 class="text-sm font-bold text-[#ff5277]">💳 จำลองเช็กยอดผ่อนชำระ 💳</h2></div>
-            <div class="info-card flex flex-col gap-3 !border-[#ffffff]">
-                <i class="fa-solid fa-address-card watermark-icon"></i>
-                <div class="card-content-inner flex flex-col gap-3">
-                    <div><label class="text-sm font-bold text-[#a86b81]">รหัสลูกค้า:</label><input type="text" id="customer-id-input" class="admin-input uppercase !mt-1 text-center text-lg font-bold"></div>
-                    <div><label class="text-sm font-bold text-[#a86b81]">เบอร์โทรศัพท์ (4 ตัวท้าย):</label><input type="text" id="customer-phone-input" maxlength="4" class="admin-input !mt-1 text-center text-lg font-bold"></div>
-                    
-                    <!-- 💡 แผงเลือกข้อมูลลูกค้าทดสอบ 101-108 -->
-                    <div class="bg-[#fff5f8] p-2.5 rounded-xl border border-[#ffe5ed] flex flex-col gap-1.5 text-xs">
-                        <div class="flex justify-between items-center font-bold text-[#a86b81]">
-                            <span>🧪 เลือกข้อมูลลูกค้าทดสอบ:</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1.5 pt-1">
-                            <button type="button" onclick="fillTestCustomer('101', '1111')" class="bg-white text-[#5a4a5e] py-1 px-1 rounded-lg border border-[#ffccd5] hover:bg-[#ffe5ed] font-medium text-[11px]">101 (วัน)</button>
-                            <button type="button" onclick="fillTestCustomer('102', '2222')" class="bg-white text-[#5a4a5e] py-1 px-1 rounded-lg border border-[#ffccd5] hover:bg-[#ffe5ed] font-medium text-[11px]">102 (ครบ)</button>
-                            <button type="button" onclick="fillTestCustomer('103', '3333')" class="bg-[#fef3c7] text-[#b45309] py-1 px-1 rounded-lg border border-[#fde68a] hover:bg-[#fde68a] font-bold text-[11px]">103 (VIP)</button>
-                            <button type="button" onclick="fillTestCustomer('104', '4444')" class="bg-[#fef3c7] text-[#b45309] py-1 px-1 rounded-lg border border-[#fde68a] hover:bg-[#fde68a] font-bold text-[11px]">104 (VIPสัปดาห์)</button>
-                            <button type="button" onclick="fillTestCustomer('105', '5555')" class="bg-[#fef3c7] text-[#b45309] py-1 px-1 rounded-lg border border-[#fde68a] hover:bg-[#fde68a] font-bold text-[11px]">105 (VIPเดือน)</button>
-                            <button type="button" onclick="fillTestCustomer('106', '6666')" class="bg-white text-[#5a4a5e] py-1 px-1 rounded-lg border border-[#ffccd5] hover:bg-[#ffe5ed] font-medium text-[11px]">106 (วัน)</button>
-                            <button type="button" onclick="fillTestCustomer('107', '7777')" class="bg-white text-[#5a4a5e] py-1 px-1 rounded-lg border border-[#ffccd5] hover:bg-[#ffe5ed] font-medium text-[11px]">107 (เดือน)</button>
-                            <button type="button" onclick="fillTestCustomer('108', '8888')" class="bg-[#fee2e2] text-[#b91c1c] py-1 px-1 rounded-lg border border-[#fca5a5] hover:bg-[#fca5a5] font-bold text-[11px]">108 (ล็อก)</button>
-                        </div>
-                    </div>
+<section id="t-info" hidden>
+  <div class="card contactCard"><h2>ติดต่อร้าน</h2>
+    <div class="row"><span>เวลาเปิด</span><span id="c-hours"></span></div>
+    <div class="row"><span>ที่อยู่</span><span id="c-addr" style="text-align:right"></span></div>
+    <div class="two"><a class="btn2" id="c-tel">โทรหาร้าน</a><a class="btn2" id="c-line" target="_blank" rel="noopener">ทักไลน์</a></div>
+    <a class="btn" id="c-map" target="_blank" rel="noopener" hidden>เปิดแผนที่</a>
+  </div>
+  <div class="sec">รีวิวและความเชื่อมั่น</div>
+  <div class="card revFull"><h2>รีวิวจากลูกค้า</h2><div id="avg" class="sub"></div><div id="reviews"></div></div>
+  <div class="card writeCard"><h2>เขียนรีวิว</h2><p class="sub">สำหรับลูกค้าที่ซ่อมเสร็จแล้ว ใส่เลขงานและเบอร์ 4 ตัวท้ายเพื่อยืนยัน</p>
+    <div class="starpick" id="starpick" role="group" aria-label="ให้คะแนน"></div>
+    <label for="rvname">ชื่อที่แสดง</label><input id="rvname" placeholder="เช่น คุณสมชาย">
+    <label for="rvjob">เลขงานซ่อม</label><input id="rvjob" placeholder="เช่น R-1041" autocapitalize="characters">
+    <label for="rvph">เบอร์โทร 4 ตัวท้าย</label><input id="rvph" inputmode="numeric" maxlength="4" placeholder="เช่น 1111">
+    <label for="rvtext">รีวิวของคุณ</label><textarea id="rvtext" rows="3" placeholder="เล่าประสบการณ์สั้น ๆ"></textarea>
+    <button class="btn" id="rvsend">ส่งรีวิว</button><div class="hint" id="rvmsg" role="status"></div></div>
+  <div class="card faqCard"><h2>คำถามที่พบบ่อย</h2>
+    <div id="faq"></div>
+  </div>
+</section>
+<footer><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="144" style="fill:var(--brand)"/><g fill="#fff"><rect x="88" y="118" width="336" height="58" rx="7"/><rect x="128" y="118" width="70" height="276" rx="7"/><path transform="matrix(0.12354 0 0 -0.12354 225.339 391.035)" d="M704 -24C1108 -24 1339 154 1339 466C1339 704 1194 836 852 899L732 921C577 949 510 987 510 1058C510 1133 592 1186 709 1186C833 1186 916 1122 926 1018H1308C1298 1330 1073 1514 701 1514C339 1514 92 1321 92 1038C92 817 248 664 536 609L684 581C852 549 928 507 928 435C928 357 840 304 709 304C558 304 463 375 457 496H64C64 161 291 -24 704 -24Z"/></g></svg><div id="foot"></div></footer>
+</main>
 
-                    <button id="btn-search" onclick="searchCustomer()" class="btn-main !py-3 !text-base mt-1"><i class="fa-solid fa-magnifying-glass"></i> ค้นหาข้อมูลจำลอง</button>
-                </div>
-            </div>
-            <div id="installment-error" class="hidden-page text-center text-[13px] text-[#ff5277] font-bold mt-2 bg-[#fff0f3] p-3 rounded-xl border border-[#ffffff]">ไม่พบข้อมูลค่ะ</div>
-            
-            <div id="installment-result" class="hidden-page flex flex-col gap-3"></div>
-            
-            <button onclick="goBackFromPage3()" class="btn-back"><i class="fa-solid fa-arrow-left"></i> กลับหน้าแรก</button>
-        </div>
+<nav role="tablist">
+  <button role="tab" data-t="home" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรก</button>
+  <button role="tab" data-t="fix" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.7 2.7-2.4-.6-.6-2.4z"/></svg>ซ่อม</button>
+  <button role="tab" data-t="repair" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>เช็กคิว</button>
+  <button role="tab" data-t="shop" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>มือถือ</button>
+  <button role="tab" data-t="info" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>ร้านเรา</button>
+</nav>
 
-        <!-- แผงควบคุมแอดมิน (จำลอง) -->
-        <div id="admin-full-page" class="hidden-page flex flex-col gap-4 pt-2">
-            <div class="flex justify-between items-center bg-[#fff5f8] border border-[#ffffff] p-3 rounded-xl">
-                <div>
-                    <h2 class="text-sm font-bold text-[#ff5277]">⚙️ แผงควบคุมแอดมิน (TEST)</h2>
-                    <p id="admin-logged-in-label" class="text-[11px] text-[#a86b81] font-bold mt-0.5">ผู้ใช้งาน: -</p>
-                </div>
-                <button onclick="backToMainFromAdmin()" class="text-xs bg-[#ffe5ed] text-[#5a4a5e] px-3 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-arrow-left"></i> ออกจากระบบ</button>
-            </div>
-            <div class="flex gap-2 bg-[#fff5f8] p-1.5 rounded-xl border border-[#ffffff]">
-                <button id="tab-btn-1" onclick="switchAdminTab(1)" class="admin-tab-btn active"><i class="fa-solid fa-list-check"></i> สลิปทดสอบ</button>
-                <button id="tab-btn-2" onclick="switchAdminTab(2)" class="admin-tab-btn"><i class="fa-solid fa-gears"></i> ตั้งค่าจำลอง</button>
-            </div>
-            
-            <div id="admin-tab-content-1" class="info-card !bg-[#fff0f3] !border-[#ffffff]">
-                <h3 class="text-sm font-bold text-[#ff5277] mb-3">📥 รายการสลิปทดสอบ</h3>
-                <div id="admin-slips-container" class="space-y-4"></div>
-            </div>
-            
-            <div id="admin-tab-content-2" class="info-card hidden-page !border-[#ffffff]">
-                <h3 class="text-sm font-bold text-[#ff5277] mb-3">🛠️ ปิดปรับปรุงในโหมดจำลอง</h3>
-                <div class="space-y-3">
-                    <p class="text-xs">แอดมินสามารถโฟกัสไปที่การทดสอบอนุมัติสลิปในเมนู "สลิปทดสอบ" ได้เลยครับ 🐰</p>
-                </div>
-            </div>
-        </div>
-    </div>
+<script>
+// ===== ตั้งค่า =====
+var LINE_ID = "@965migqu";
+var LINE_URL = "https://lin.ee/tGyivE4"; // ลิงก์เพิ่มเพื่อนไลน์ร้าน// ไลน์ร้าน (แก้เป็นของจริง)
+var SHOP = {phone:"090-931-7485",hours:"ทุกวัน 07:00–20:00",address:"297 ม.1 หนองอานามัย ต.นนทรี อ.กบินทร์บุรี จ.ปราจีนบุรี 25110",map:"",jobs:"30+",ann:"ฟรีฟิล์มกระจกเมื่อเปลี่ยนจอทุกรุ่น"}; // map = ลิงก์ Google Maps ของร้าน
+var MIN_PER_JOB = 45;
+var STEPS = ["จองคิว","รับเครื่อง","ตรวจเช็ก","รออนุมัติราคา","รออะไหล่","กำลังซ่อม","ซ่อมเสร็จ","รับเครื่องแล้ว"];
+var FINISHED = 6; // ตั้งแต่ "ซ่อมเสร็จ" เป็นต้นไปไม่นับเป็นคิว
+var TONES = [["#ff8ac4","#3b0f8f"],["#b78bff","#1d0b52"],["#ffb86b","#7a1fa8"],["#7de3c0","#0b3b52"]];
+// ตารางราคากลาง: [งาน, [iPhone, Samsung, ยี่ห้ออื่น], เวลา] ใช้ร่วมกันทั้งตารางราคาและตัวประเมิน
+var PRICES = [["เปลี่ยนแบตเตอรี่",[990,790,590],"ภายใน 1 ชั่วโมง",0],["เปลี่ยนจอ",[3200,2500,1500],"2–3 ชั่วโมง ถ้ามีอะไหล่ · 2–4 วัน ถ้ารออะไหล่",500],["เปลี่ยนพอร์ตชาร์จ",[750,650,450],"1–2 ชั่วโมง",0],["ลงซอฟต์แวร์/กู้ข้อมูล",[300,300,300],"ภายในวัน",0],["เปลี่ยนกล้อง",[0,0,0],"ร้านแจ้งหลังตรวจเช็ก",0],["เปลี่ยนลำโพง/ไมค์",[0,0,0],"ร้านแจ้งหลังตรวจเช็ก",0],["ตกน้ำ/ล้างเครื่อง",[0,0,0],"ร้านแจ้งหลังตรวจเช็ก",0],["ปุ่มกดเสีย (เปิดปิด/เพิ่มลดเสียง)",[0,0,0],"ร้านแจ้งหลังตรวจเช็ก",0]]; // [งาน,[iPhone,Samsung,อื่นๆ],เวลา,มัดจำ]
 
-    <script>
-        // 🔴 ลิงก์ API ตัวจำลอง (Google Sheet TEST)
-        const scriptUrl = 'https://script.google.com/macros/s/AKfycbwVYJH4EFimkCGDGU-_sZyg2dc6VxBTmCpoqbywMUO_PftEU-j3GQgOvhKGmDkWCaeZ/exec';
-        
-        // 🚨 ฐานข้อมูล Firebase ตัวจริง (ห้องจำลอง)
-        const firebaseConfig = {
-            apiKey: "AIzaSyC2SoaNI5hCs6RCczGQv8b7-ofIQHmzX0c",
-            authDomain: "sunstory4-e842b.firebaseapp.com",
-            databaseURL: "https://sunstory4-e842b-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "sunstory4-e842b",
-            storageBucket: "sunstory4-e842b.appspot.com",
-            messagingSenderId: "943190824766",
-            appId: "1:943190824766:web:3cebc0a30687b303ca7e6f"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
+var DATA = {
+  repairs:[
+    {job:"R-1041",phone4:"1111",model:"Galaxy A54",issue:"เปลี่ยนแบตเตอรี่",status:"ซ่อมเสร็จ",queue:1,price:790},
+    {job:"R-1042",phone4:"2222",model:"iPhone 12",issue:"เปลี่ยนจอ",status:"กำลังซ่อม",queue:2,price:3200},
+    {job:"R-1043",phone4:"3333",model:"OPPO Reno8",issue:"เปลี่ยนพอร์ตชาร์จ",status:"รออะไหล่",queue:3,price:450},
+    {job:"R-1044",phone4:"4444",model:"Redmi Note 12",issue:"ลำโพงเบา",status:"ตรวจเช็ก",queue:4,price:0},
+    {job:"R-1045",phone4:"5678",model:"iPhone 13",issue:"เปลี่ยนจอ",status:"รับเครื่อง",queue:5,price:0},
+    {job:"R-1046",phone4:"9012",model:"iPhone 14",issue:"เปลี่ยนจอ",status:"จองคิว",queue:6,price:0,deposit:500,paid:false,appt:"2026-12-05"}
+  ],
+  phones:[
+    {model:"iPhone 13 128GB",cond:"มือสอง",grade:"สภาพ A",price:14900,stock:2,warranty:"รับประกันร้าน 3 เดือน"},
+    {model:"Galaxy S23 256GB",cond:"มือหนึ่ง",grade:"ประกันศูนย์ 1 ปี",price:21900,stock:1,warranty:"กล่องครบ ใบเสร็จครบ"},
+    {model:"OPPO A78",cond:"มือหนึ่ง",grade:"ประกันศูนย์ 1 ปี",price:6990,stock:5,warranty:"พร้อมส่งทันที"},
+    {model:"iPhone 11 64GB",cond:"มือสอง",grade:"สภาพ B",price:8500,stock:0,warranty:"รับประกันร้าน 1 เดือน"}
+  ],
+  reviews:[
+    {name:"คุณมานะ",stars:5,text:"เปลี่ยนจอเสร็จในวันเดียว ราคาตรงตามที่ตกลง",job:"R-1020"},
+    {name:"คุณสมศรี",stars:4,text:"ดูคิวในเว็บได้เลย ไม่ต้องโทรถาม สะดวกมาก",job:"R-1031"},
+    {name:"คุณปกรณ์",stars:5,text:"ราคาโปร่งใส แจ้งก่อนซ่อมทุกครั้ง ไม่บวกเพิ่ม",job:"R-1038"}
+  ]
+};
 
-        let currentCustomerId = ''; 
+var $ = function(id){return document.getElementById(id)};
+function baht(n){return Number(n).toLocaleString("th-TH")+" บาท"}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var API_URL = "https://script.google.com/macros/s/AKfycbwwGJ0-RZh7qik-QV6gvxsgYu99VxZo7QXDyLT_xm_vR59JeDsO3cgnKIrDASzNM-fuCg/exec"; // ใส่ URL ของ Apps Script Web App (ลงท้าย /exec) ถ้าเว้นว่างจะแสดงข้อมูลตัวอย่าง
+var LIVE = !!API_URL;
+var WAR = "7–15";
+var BANK = {name:"ธนาคารกสิกรไทย (K PLUS)",acct:"196-1-93383-4",holder:"ธนพร เจิมเฟื่องฟู",wallet:"080-017-2584",qr:"00020101021129390016A000000677010111031500466600949860553037645802TH630427F9",note:"ส่งสลิปทางไลน์เพื่อยืนยันคิว"};
+var SITE_URL = "";
+var SHOP_NAME = "TS Shop";
+var COPY = {};   // ข้อความจากแท็บ Settings (เว้นว่าง = ใช้ข้อความมาตรฐานในหน้า)
+var BUF = 25;    // % ส่วนต่างราคาสูงสุดของตัวประเมิน
+var LOCK = true; // งานมัดจำ: เปิดสถานะหลังชำระแล้วเท่านั้น
+var MULTI = 0;      // ส่วนลด % เมื่อเลือกหลายอาการ
+var DEPRULE = "max"; // คิดมัดจำหลายอาการ: max หรือ sum
+var QCOUNT = null; // จำนวนคิวที่รอ (มาจาก API)
+var SHOW_SHOP = false; // เปิดแท็บ "มือถือ" ได้ด้วย Settings → show_shop = TRUE
+var FAQ = [
+  {question:"ดูคิวซ่อมอย่างไร",answer:"ใส่เลขงานบนใบรับเครื่องและเบอร์โทร 4 ตัวท้าย ระบบจะนับเฉพาะงานที่ยังไม่เสร็จและอยู่ก่อนคิวของคุณ"},
+  {question:"ซ่อมนานแค่ไหน",answer:"เปลี่ยนจอแบบด่วนถ้ามีอะไหล่ใช้เวลา 2–3 ชั่วโมง และตรวจเช็กเครื่องก่อนส่งมอบ ถ้าไม่มีอะไหล่รอ 2–4 วันตามกำหนดของมาส่ง ระหว่างนั้นสถานะจะขึ้นว่า “รออะไหล่”"},
+  {question:"งานซ่อมมีรับประกันไหม",answer:"รับประกัน 7–15 วันสำหรับอะไหล่ที่เปลี่ยน ตามประเภทงานซ่อม ไม่รวมเครื่องตกน้ำหรือแตกซ้ำ"},
+  {question:"ขอทราบราคาก่อนซ่อมได้ไหม",answer:"ได้ ร้านจะตรวจเช็กและแจ้งราคาก่อน เมื่อคุณอนุมัติจึงเริ่มซ่อม"}
+];
+function isActive(s){return s!=="ยกเลิก"&&STEPS.indexOf(s)<FINISHED}
+function waitingDeposit(r){return LOCK&&r.status==="จองคิว"&&Number(r.deposit)>0&&!r.paid}
+function holds(r){return isActive(r.status)&&!waitingDeposit(r)}
+function findJob(job,p4,cb){
+  if(LIVE){
+    fetch(API_URL+"?action=lookup&job="+encodeURIComponent(job)+"&p4="+encodeURIComponent(p4)).then(function(x){return x.json()}).then(cb).catch(function(){cb(null)});
+    return;
+  }
+  var me=DATA.repairs.filter(function(r){return String(r.job).toUpperCase()===job && String(r.phone4)===p4})[0];
+  if(!me) return cb(null);
+  if(waitingDeposit(me)) return cb({job:me.job,model:me.model,issue:me.issue,status:me.status,deposit:me.deposit,paid:false,appt:me.appt,locked:true});
+  var ahead=DATA.repairs.filter(function(r){return holds(r) && Number(r.queue)<Number(me.queue)}).length;
+  cb(Object.assign({},me,{ahead:ahead}));
+}
+function applyData(d){
+  if(!d) return;
+  if(d.phones) DATA.phones=d.phones;
+  if(d.reviews) DATA.reviews=d.reviews;
+  var t=d.settings||{};
+  if(t.phone) SHOP.phone=String(t.phone);
+  if(t.hours) SHOP.hours=String(t.hours);
+  if(t.address) SHOP.address=String(t.address);
+  if(t.map) SHOP.map=String(t.map);
+  if(t.jobs_done) SHOP.jobs=String(t.jobs_done);
+  if("announcement" in t) SHOP.ann=String(t.announcement||"");
+  if(t.line_id) LINE_ID=String(t.line_id);
+  if(t.line_url) LINE_URL=String(t.line_url);
+  if(t.bank_name!==undefined) BANK.name=String(t.bank_name);
+  if(t.bank_account!==undefined) BANK.acct=String(t.bank_account);
+  if(t.bank_holder!==undefined) BANK.holder=String(t.bank_holder);
+  if(t.deposit_note!==undefined) BANK.note=String(t.deposit_note);
+  if(t.wallet_number!==undefined) BANK.wallet=String(t.wallet_number);
+  if(t.pay_qr_payload!==undefined) BANK.qr=String(t.pay_qr_payload);
+  if(t.site_url) SITE_URL=String(t.site_url);
+  if(t.shop_name) SHOP_NAME=String(t.shop_name);
+  if(t.multi_discount_pct!==undefined&&t.multi_discount_pct!=="") MULTI=Number(t.multi_discount_pct)||0;
+  if(t.deposit_rule!==undefined&&String(t.deposit_rule).trim()!=="") DEPRULE=String(t.deposit_rule).toLowerCase();
+  if(t.price_buffer_pct!==undefined&&t.price_buffer_pct!=="") BUF=Number(t.price_buffer_pct)||0;
+  if(t.lock_until_paid!==undefined) LOCK=String(t.lock_until_paid).toUpperCase()!=="FALSE";
+  ["hero_title","hero_sub","stat1_label","stat2_value","stat2_label","stat3_label","fast_show","fast_title","fast_a_time","fast_a_desc","fast_b_time","fast_b_desc","fast_note","step1","step2","step3","step4","guide1","guide2","guide3","guide4","guide_check"].forEach(function(k){
+    if(t[k]!==undefined&&String(t[k]).trim()!=="") COPY[k]=String(t[k]);
+  });
+  if(t.min_per_job) MIN_PER_JOB=Number(t.min_per_job);
+  if(typeof d.queueCount==="number") QCOUNT=d.queueCount;
+  if(t.warranty_days) WAR=String(t.warranty_days);
+  if("show_shop" in t) SHOW_SHOP=String(t.show_shop).toUpperCase()==="TRUE";
+  if(d.prices&&d.prices.length) PRICES=d.prices.map(function(r){return [String(r.service),[Number(r.iphone),Number(r.samsung),Number(r.other)],String(r.time||""),Number(r.deposit)||0]});
+  if(d.faq&&d.faq.length) FAQ=d.faq;
+}
+function load(){
+  return new Promise(function(res){
+    if(!LIVE) return res();
+    fetch(API_URL+"?action=data").then(function(x){return x.json()}).then(function(d){applyData(d);res()}).catch(function(){res()});
+  });
+}
+function go(t){
+  document.querySelectorAll("nav button").forEach(function(x){x.setAttribute("aria-selected",x.dataset.t===t)});
+  ["home","fix","repair","shop","info"].forEach(function(k){$("t-"+k).hidden=(k!==t)});
+  window.scrollTo(0,0);
+}
 
-        function fillTestCustomer(id, phone) {
-            document.getElementById('customer-id-input').value = id;
-            document.getElementById('customer-phone-input').value = phone;
-        }
+function showRepair(){
+  var job=$("job").value.trim().toUpperCase(), p4=$("ph").value.trim();
+  $("err").textContent=""; $("result").innerHTML="";
+  if(!job||!p4) return;
+  findJob(job,p4,function(me){
+    if(!me){$("err").textContent="ไม่พบงานนี้ ตรวจเลขงานและเบอร์ 4 ตัวท้ายอีกครั้ง"; return}
+    try{localStorage.setItem("ahtao_job",JSON.stringify({j:job,p:p4}))}catch(e){}
+    if(me.locked){
+      $("result").innerHTML='<div class="q" style="display:block;text-align:center"><p>รหัสงานของคุณ</p><div style="font-family:Mitr,Prompt,sans-serif;font-size:36px;line-height:1.15">'+esc(me.job)+'</div><p>รอชำระมัดจำเพื่อยืนยันคิว</p></div><div class="card"><h2>'+esc(me.model)+'</h2><div class="sub">'+esc(me.issue)+(me.appt?' · นัด '+esc(me.appt):'')+'</div><div class="hint">ร้านจะเปิดคิวและสถานะให้หลังตรวจสอบยอดมัดจำ ชำระแล้วรอสักครู่ จากนั้นกดดูสถานะอีกครั้ง</div></div>'+depositHTML(me.job,me.deposit,"s");
+      wireDeposit(me.job,me.deposit,"s"); return;
+    }
+    var idx=STEPS.indexOf(me.status), waiting=idx<FINISHED, ahead=Number(me.ahead)||0;
+    if(idx<0){$("result").innerHTML='<div class="card"><h2>'+esc(me.model)+'</h2><div class="sub">'+esc(me.issue)+' · งาน '+esc(me.job)+'</div><div class="row"><span>สถานะ</span><span class="price">'+esc(me.status)+'</span></div></div>';return}
+  var title,note,num,small;
+  if(!waiting){title=idx===FINISHED?"ซ่อมเสร็จแล้ว":"รับเครื่องแล้ว";note=idx===FINISHED?"มารับเครื่องได้ที่ร้านตามเวลาทำการ":"ขอบคุณที่ใช้บริการ "+SHOP_NAME;num="✓";small="เสร็จสิ้น"}
+  else if(ahead===0){title="ถึงคิวคุณแล้ว";note="ช่างกำลังดูแลเครื่องของคุณ";num="0";small="คิวก่อนหน้า"}
+  else{title="อีก "+ahead+" คิวถึงคุณ";note="รอประมาณ "+(Math.round(ahead*MIN_PER_JOB/6)/10)+" ชั่วโมง";num=String(ahead);small="คิวก่อนหน้า"}
+  var off=idx>0?1:0, s=STEPS.slice(off).map(function(n,i){var j=i+off;return '<li class="'+(j<idx?'done':j===idx?'now':'')+'"><i></i>'+n+'</li>'}).join("");
+  $("result").innerHTML='<div class="q"><div class="ring"><svg viewBox="0 0 128 128" width="128" height="128"><circle class="t" cx="64" cy="64" r="54"/><circle class="v" id="arc" cx="64" cy="64" r="54"/></svg><div><strong>'+num+'</strong><small>'+small+'</small></div></div><div><h3>'+title+'</h3><p>'+note+'</p></div></div>'
+   +'<div class="card"><h2>'+esc(me.model)+'</h2><div class="sub">'+esc(me.issue)+' · งาน '+esc(me.job)+'</div><ul class="steps">'+s+'</ul>'
+   +'<div class="row"><span>ราคาซ่อม</span><span class="price">'+(Number(me.price)>0?baht(me.price):'รอเสนอราคา')+'</span></div>'+(Number(me.deposit)>0?'<div class="row"><span>มัดจำ '+baht(me.deposit)+'</span><span class="price">'+(me.paid?'ชำระแล้ว ✓':'รอชำระ')+'</span></div>':'')+(me.appt?'<div class="row"><span>วันนัด</span><span>'+esc(me.appt)+'</span></div>':'')+'</div>'
+   +(waiting?'<div class="hint">เวลาเป็นการประมาณ อาจเปลี่ยนตามอาการเครื่องและอะไหล่</div>':'');
+  $("result").insertAdjacentHTML("beforeend",'<button class="btn2" id="sharebtn" style="width:100%;margin-top:12px;background:transparent">แชร์สถานะให้คนที่บ้าน</button>');
+  $("sharebtn").addEventListener("click",function(){
+    var t=SHOP_NAME+" · งาน "+me.job+" ("+me.model+") สถานะ: "+me.status+(waiting&&ahead>0?" · อีก "+ahead+" คิว":"");
+    if(navigator.share){navigator.share({title:SHOP_NAME,text:t}).catch(function(){})}
+    else{try{navigator.clipboard.writeText(t);$("sharebtn").textContent="คัดลอกข้อความแล้ว"}catch(e){}}
+  });
+  var frac=(idx+1)/STEPS.length;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){$("arc").style.strokeDashoffset=339.3*(1-frac)})});
+  });
+}
+var filter="ทั้งหมด";
+function shopList(){
+  var q=($("q").value||"").trim().toLowerCase(), so=$("sortby").value;
+  var l=DATA.phones.filter(function(p){return (filter==="ทั้งหมด"||p.cond===filter)&&(!q||String(p.model).toLowerCase().indexOf(q)>-1)});
+  if(so==="asc") l.sort(function(a,b){return a.price-b.price});
+  if(so==="desc") l.sort(function(a,b){return b.price-a.price});
+  return l;
+}
+function rvItem(r){return '<div class="row" style="display:block"><span class="stars">'+"★".repeat(r.stars)+'</span> <strong>'+esc(r.name)+'</strong>'+(r.job?'<span class="verified">ลูกค้าซ่อมจริง</span>':'')+'<div>'+esc(r.text)+'</div></div>'}
+function openNow(){
+  var m=String(SHOP.hours).match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/), el=$("openchip");
+  if(!m){el.hidden=true;return}
+  var now=new Date(), cur=now.getHours()*60+now.getMinutes(), o=+m[1]*60+ +m[2], c=+m[3]*60+ +m[4];
+  var isOpen=cur>=o&&cur<c;
+  el.textContent=isOpen?"● เปิดอยู่ตอนนี้ · ปิด "+m[3].padStart(2,"0")+":"+m[4]:"● ปิดแล้ว · เปิด "+m[1].padStart(2,"0")+":"+m[2];
+  el.hidden=false;
+}
+function renderShop(){
+  $("chips").innerHTML=["ทั้งหมด","มือหนึ่ง","มือสอง"].map(function(c){return '<button class="chip" data-f="'+c+'" aria-pressed="'+(c===filter)+'">'+c+'</button>'}).join("");
+  $("phones").innerHTML=shopList().map(function(p,i){
+    var st=Number(p.stock), tone=TONES[i%TONES.length];
+    var badge=st<=0?'<span class="tag out">หมดชั่วคราว</span>':st<=2?'<span class="tag low">เหลือ '+st+' เครื่อง</span>':'<span class="tag">พร้อมส่ง</span>';
+    var link=st>0?'<a href="'+LINE_URL+'" target="_blank" rel="noopener">สนใจรุ่นนี้ ทักไลน์</a>':'';
+    return '<div class="item"><div class="thumb" style="background:'+(p.image?'url('+encodeURI(p.image)+') center/cover':'linear-gradient(170deg,'+tone[0]+','+tone[1]+')')+'"></div><div><h3>'+esc(p.model)+'</h3><span class="tag">'+esc(p.cond)+'</span>'+badge+'<div class="hint" style="margin-top:4px">'+esc(p.grade)+' · '+esc(p.warranty)+'</div><span class="price">'+baht(p.price)+'</span>'+link+'</div></div>';
+  }).join("")||'<div class="hint">ไม่พบรุ่นที่ค้นหา</div>';
+}
 
-        // 🎆 ฟังก์ชันยิงพลุฉลองตอนผ่อนครบ
-        function triggerCelebrationFireworks() {
-            var duration = 3.5 * 1000;
-            var end = Date.now() + duration;
-            (function frame() {
-                confetti({
-                    particleCount: 5,
-                    angle: 60,
-                    spread: 55,
-                    origin: { x: 0 },
-                    colors: ['#ff5277', '#ffb3c1', '#ffd166', '#06d6a0', '#118ab2']
-                });
-                confetti({
-                    particleCount: 5,
-                    angle: 120,
-                    spread: 55,
-                    origin: { x: 1 },
-                    colors: ['#ff5277', '#ffb3c1', '#ffd166', '#06d6a0', '#118ab2']
-                });
-                if (Date.now() < end) {
-                    requestAnimationFrame(frame);
-                }
-            }());
-        }
+function render(){
+  $("prices").innerHTML=PRICES.map(function(p){return '<div class="row"><span>'+p[0]+'</span><span class="price">เริ่ม '+Math.min.apply(null,p[1]).toLocaleString("th-TH")+' บาท</span></div>'}).join("");
+  var rs=DATA.reviews, avg=rs.reduce(function(a,r){return a+Number(r.stars)},0)/(rs.length||1);
+  $("revprev").innerHTML=rs.slice(0,2).map(rvItem).join("");
+  $("avg").innerHTML='<span class="stars">★★★★★</span> เฉลี่ย '+avg.toFixed(1)+' จาก '+rs.length+' รีวิว';
+  $("reviews").innerHTML=rs.map(function(r){
+    return '<div class="row" style="display:block"><span class="stars">'+"★".repeat(r.stars)+'</span> <strong>'+esc(r.name)+'</strong>'+(r.job?'<span class="verified">ลูกค้าซ่อมจริง</span>':'')+'<div>'+esc(r.text)+'</div></div>';
+  }).join("");
+  renderShop();
+}
 
-        function getCustomerBadge(percent, isCompleted) {
-            if (isCompleted) return "👑 VIP ผ่อนครบแล้ว!";
-            if (percent <= 30) return "🐣 เบบี๋เพิ่งเริ่ม";
-            if (percent <= 70) return "🌸 วัยรุ่นนักสู้";
-            if (percent < 100) return "🔥 ใกล้ปิดยอดแล้ว";
-            return "👑 VIP รับเครื่อง!";
-        }
-
-        window.onload = function() { listenToPendingSlips(); };
-
-        function openContactModal() { document.getElementById('contact-modal').classList.remove('hidden-page'); }
-        function closeContactModal() { document.getElementById('contact-modal').classList.add('hidden-page'); }
-
-        function switchAdminTab(tabIndex) {
-            const btn1 = document.getElementById('tab-btn-1'); const btn2 = document.getElementById('tab-btn-2');
-            const content1 = document.getElementById('admin-tab-content-1'); const content2 = document.getElementById('admin-tab-content-2');
-            if (tabIndex === 1) {
-                btn1.classList.add('active'); btn2.classList.remove('active');
-                content1.classList.remove('hidden-page'); content2.classList.add('hidden-page');
-            } else {
-                btn2.classList.add('active'); btn1.classList.remove('active');
-                content2.classList.remove('hidden-page'); content1.classList.add('hidden-page');
-            }
-        }
-
-        function openSlipModal(imgSrc) { document.getElementById('slip-img-preview').src = imgSrc; document.getElementById('slip-modal').classList.remove('hidden-page'); }
-        function closeSlipModal() { document.getElementById('slip-modal').classList.add('hidden-page'); }
-        function openLoginModal() { document.getElementById('login-modal').classList.remove('hidden-page'); document.getElementById('admin-id-input').value = ''; }
-        function closeModals() { document.getElementById('login-modal').classList.add('hidden-page'); }
-
-        function openPage3() {
-            document.getElementById('page-1').classList.add('hidden-page');
-            document.getElementById('page-3').classList.remove('hidden-page');
-        }
-
-        function goBackFromPage3() {
-            document.getElementById('page-3').classList.add('hidden-page');
-            document.getElementById('page-1').classList.remove('hidden-page');
-            document.getElementById('installment-result').classList.add('hidden-page');
-            document.getElementById('installment-error').classList.add('hidden-page');
-        }
-
-        function parseDateSafely(dateStr) {
-            if (!dateStr || String(dateStr).trim() === "" || dateStr === "-") return null;
-            let clean = String(dateStr).split(' ')[0].split('T')[0];
-            let d = 0, m = 0, y = 0;
-            if (clean.includes('-')) {
-                let parts = clean.split('-');
-                if (parts[0].length === 4) { y = parseInt(parts[0]); m = parseInt(parts[1]) - 1; d = parseInt(parts[2]); }
-                else { d = parseInt(parts[0]); m = parseInt(parts[1]) - 1; y = parseInt(parts[2]); }
-            } else if (clean.includes('/')) {
-                let parts = clean.split('/');
-                if (parts[2].length === 4) { d = parseInt(parts[0]); m = parseInt(parts[1]) - 1; y = parseInt(parts[2]); }
-                else { y = parseInt(parts[0]); m = parseInt(parts[1]) - 1; d = parseInt(parts[2]); }
-            }
-            if (isNaN(d) || isNaN(m) || isNaN(y)) return null;
-            return new Date(y, m, d);
-        }
-
-        async function searchCustomer() {
-            const btn = document.getElementById('btn-search');
-            const inputId = document.getElementById('customer-id-input').value.trim().toUpperCase();
-            const inputPhone = document.getElementById('customer-phone-input').value.trim();
-            const resultBox = document.getElementById('installment-result');
-            const errorBox = document.getElementById('installment-error');
-
-            if (!inputId || !inputPhone) return alert('กรุณากรอกข้อมูลจำลองค่ะ');
-            btn.disabled = true; btn.innerHTML = 'กำลังค้นหา...';
-
-            try {
-                const response = await fetch(`${scriptUrl}?id=${inputId}&phone=${inputPhone}`);
-                const resData = await response.json();
-
-                if (resData && resData.success) {
-                    currentCustomerId = inputId;
-                    const data = resData.data;
-                    const paidNum = parseFloat(String(data.paid).replace(/,/g, '')) || 0;
-                    const creditTargetNum = parseFloat(String(data.creditTarget).replace(/,/g, '')) || 0;
-                    const installmentAmt = parseFloat(String(data.installmentAmt).replace(/,/g, '')) || 0;
-                    const balanceNum = parseFloat(String(data.balance).replace(/,/g, '')) || 0;
-                    const totalNum = parseFloat(String(data.total).replace(/,/g, '')) || 0;
-                    const customerType = data.type ? data.type.trim() : "";
-                    const contractStatus = data.contractStatus ? data.contractStatus.trim() : "";
-                    const freq = (data.freq || "").trim();
-
-                    const isCompleted = balanceNum <= 0 || contractStatus.includes("ผ่อนครบ") || contractStatus.includes("สิ้นสุด");
-                    const isLocked = contractStatus.includes("ล็อกเครื่อง");
-                    
-                    let badgePercent = 0;
-                    let progressHtml = '';
-
-                    // ==========================================
-                    // 1. หลอดสถานะผ่อน (ด้านบน)
-                    // ==========================================
-                    if (isCompleted) {
-                        badgePercent = 100;
-                        progressHtml = `
-                            <div class="mt-4 bg-[#f0fdf4] border-2 border-[#bbf7d0] rounded-xl p-3.5">
-                                <div class="flex justify-between items-end mb-1">
-                                    <div class="text-[13px] font-bold text-[#16a34a]">🎉 สัญญาผ่อนชำระ: สิ้นสุด (ชำระครบแล้ว)</div>
-                                    <div class="text-[11px] font-bold text-[#15803d] bg-white px-2.5 py-0.5 rounded-md border border-[#bbf7d0]">100%</div>
-                                </div>
-                                <div class="w-full h-3 bg-[#dcfce7] rounded-full overflow-hidden my-2 border border-[#bbf7d0]">
-                                    <div class="h-full bg-gradient-to-r from-[#4ade80] to-[#16a34a] rounded-full" style="width: 100%;"></div>
-                                </div>
-                            </div>`;
-                    } else if (customerType.includes("ผ่อนไปใช้ไป")) {
-                        if (paidNum < creditTargetNum && !contractStatus.includes("รอรับของ")) {
-                            // 🐣 ยังไม่ผ่านเครดิต: หลอดดันยอดรับเครื่อง
-                            let percent = creditTargetNum > 0 ? (paidNum / creditTargetNum) * 100 : 0;
-                            if (percent > 100) percent = 100;
-                            badgePercent = percent;
-
-                            progressHtml = `
-                                <div class="mt-4 bg-[#fff5f8] border-2 border-[#ffffff] rounded-xl p-3">
-                                    <div class="flex justify-between items-end mb-1">
-                                        <div class="text-[13px] font-bold text-[#ff5277]">🎯 ภารกิจดันยอดรับเครื่อง!</div>
-                                        <div class="text-[11px] font-bold text-[#c75b80] bg-white px-2 rounded-md border border-[#ffffff]">${Math.floor(percent)}%</div>
-                                    </div>
-                                    <div class="w-full h-3 bg-[#ffe5ed] rounded-full overflow-hidden my-2 border border-[#ffffff]">
-                                        <div class="h-full bg-gradient-to-r from-[#ff5277] to-[#d87093] rounded-full" style="width: ${percent}%;"></div>
-                                    </div>
-                                </div>`;
-                        } else {
-                            // 👑 เครดิตผ่านแล้ว (VIP / รอรับของ): หลอดสีทอง VIP ภารกิจผ่อนปิดยอดเครื่อง!
-                            let netTotal = totalNum - (parseFloat(data.discount) || 0);
-                            let percent = netTotal > 0 ? (paidNum / netTotal) * 100 : 0;
-                            if (percent > 100) percent = 100;
-                            badgePercent = 100;
-
-                            progressHtml = `
-                                <div class="mt-4 bg-[#fffbeb] border-2 border-[#fef3c7] rounded-xl p-3.5">
-                                    <div class="flex justify-between items-end mb-1">
-                                        <div class="text-[13px] font-bold text-[#d97706]">👑 เครดิตผ่านแล้ว: ภารกิจผ่อนปิดยอดเครื่อง!</div>
-                                        <div class="text-[11px] font-bold text-[#b45309] bg-white px-2.5 py-0.5 rounded-md border border-[#fde68a]">${Math.floor(percent)}%</div>
-                                    </div>
-                                    <div class="w-full h-3 bg-[#fef3c7] rounded-full overflow-hidden my-2 border border-[#fde68a]">
-                                        <div class="h-full bg-gradient-to-r from-[#f59e0b] to-[#d97706] rounded-full" style="width: ${percent}%;"></div>
-                                    </div>
-                                </div>`;
-                        }
-                    } else if (customerType.includes("วางดาวน์") || customerType.includes("ผ่อนครบรับของ")) {
-                        let netTotal = totalNum - (parseFloat(data.discount) || 0);
-                        let percent = netTotal > 0 ? (paidNum / netTotal) * 100 : 0;
-                        if (percent > 100) percent = 100;
-                        badgePercent = percent;
-
-                        progressHtml = `
-                            <div class="mt-4 bg-[#fdf2f8] border-2 border-[#ffffff] rounded-xl p-3.5">
-                                <div class="flex justify-between items-end mb-1">
-                                    <div class="text-[13px] font-bold text-[#db2777]">📊 สถานะงวดการผ่อนชำระ (${customerType})</div>
-                                    <div class="text-[11px] font-bold text-[#be185d] bg-white px-2.5 py-0.5 rounded-md border border-[#ffffff]">${Math.floor(percent)}%</div>
-                                </div>
-                                <div class="w-full h-3 bg-[#fce7f3] rounded-full overflow-hidden my-2 border border-[#ffffff]">
-                                    <div class="h-full bg-gradient-to-r from-[#ec4899] to-[#be185d] rounded-full" style="width: ${percent}%;"></div>
-                                </div>
-                            </div>`;
-                    }
-
-                    // ==========================================
-                    // 2. ข้อความเตือนรอบส่งยอด (แซนด์วิชตรงกลาง)
-                    // ==========================================
-                    let alertHtml = '';
-                    const today = new Date(); today.setHours(0,0,0,0);
-
-                    if (!isCompleted && !isLocked) {
-                        let shouldAlert = false;
-                        let isOverdue = false;
-
-                        if (freq.includes("รายวัน")) {
-                            // รายวัน: ไม่แสดงข้อความเตือน
-                            shouldAlert = false;
-                        } else if (freq.includes("รายอาทิตย์") || freq.includes("รายสัปดาห์")) {
-                            // รายอาทิตย์: นับ 4 วันหลังจากส่งยอดล่าสุด
-                            const lastTransferDate = parseDateSafely(data.lastUpdate);
-                            if (lastTransferDate) {
-                                const diffDaysFromLast = Math.floor((today - lastTransferDate) / (1000 * 60 * 60 * 24));
-                                if (diffDaysFromLast >= 4) {
-                                    shouldAlert = true;
-                                    if (diffDaysFromLast > 7) isOverdue = true;
-                                }
-                            }
-                        } else if (freq.includes("รายเดือน")) {
-                            // รายเดือน: เตือนล่วงหน้า 7 วัน ก่อนวันส่งยอด
-                            const payDueDate = parseDateSafely(data.monthlyDueDate) || parseDateSafely(data.dueDate);
-                            if (payDueDate) {
-                                const diffDaysToPay = Math.ceil((payDueDate - today) / (1000 * 60 * 60 * 24));
-                                if (diffDaysToPay <= 7) {
-                                    shouldAlert = true;
-                                    if (diffDaysToPay < 0) isOverdue = true;
-                                }
-                            }
-                        }
-
-                        if (shouldAlert) {
-                            if (isOverdue) {
-                                alertHtml = `
-                                    <div class="mt-3 bg-gradient-to-r from-[#fef2f2] to-[#fee2e2] border-2 border-[#fca5a5] text-[#b91c1c] rounded-xl p-3 flex items-center gap-2.5 font-bold text-xs">
-                                        <span class="text-base animate-bounce">🚨</span>
-                                        <div class="flex-1">เกินกำหนดส่งยอดแล้ว! รบกวนชำระหรือติดต่อแอดมินด่วนครับ</div>
-                                    </div>`;
-                            } else {
-                                alertHtml = `
-                                    <div class="mt-3 bg-gradient-to-r from-[#fffbeb] to-[#fef3c7] border-2 border-[#fde68a] text-[#b45309] rounded-xl p-3 flex items-center gap-2.5 font-bold text-xs">
-                                        <span class="text-base">⏰</span>
-                                        <div class="flex-1">เตือนรอบส่งยอด: อย่าลืมส่งยอดตามกำหนดนะค้าบ</div>
-                                    </div>`;
-                            }
-                        }
-                    }
-
-                    // ==========================================
-                    // 3. หลอดวันตัดยอด (ด้านล่าง) - กฎเดิม 4 สเต็ปของร้าน
-                    // ==========================================
-                    let cooldownHtml = '';
-                    if (isCompleted) {
-                        cooldownHtml = `
-                            <div class="mt-3 bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-3">
-                                <div class="text-[12px] font-bold text-[#16a34a] mb-1.5 flex justify-between items-center">
-                                    <span>📅 สถานะตัดยอด: สิ้นสุดสัญญา</span>
-                                    <span class="text-[11px] text-[#15803d] font-bold">(ปิดยอดสมบูรณ์)</span>
-                                </div>
-                                <div class="w-full h-3 bg-[#dcfce7] rounded-full overflow-hidden my-1.5 border border-[#bbf7d0]">
-                                    <div class="h-full bg-gradient-to-r from-[#4ade80] to-[#16a34a] rounded-full" style="width: 100%;"></div>
-                                </div>
-                            </div>`;
-                    } else if (data.dueDate && String(data.dueDate).trim() !== "" && data.dueDate !== "-") {
-                        const due = parseDateSafely(data.dueDate);
-                        if (due) {
-                            const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
-                            let barColor = "from-[#4ade80] to-[#22c55e]";
-                            let widthPct = "100%";
-                            let timeRemainText = diffDays > 0 ? `(อีก ${diffDays} วัน)` : diffDays === 0 ? `(วันนี้!)` : `(เลยกำหนด ${Math.abs(diffDays)} วัน)`;
-                            let warningHtml = '';
-
-                            // สเต็ป 1: ก่อน 7 วันจะตัดยอด (diffDays: 0 ถึง 7)
-                            if (diffDays <= 7 && diffDays >= 0) {
-                                barColor = "from-[#bef264] to-[#eab308]";
-                                widthPct = "75%";
-                                warningHtml = `<div class="text-[11px] font-bold text-[#b45309] mt-2 bg-[#fffbeb] p-2 rounded-lg border border-[#fde68a]">⚠️ แจ้งเตือนยอดอีก 7 วันที่จะถึงลูกค้ากำลังจะถูกตัดยอดโปรดส่งยอดก่อนถึงวันที่ตัดยอดนะคะ</div>`;
-                            }
-                            // สเต็ป 2: วันถัดไปจากวันที่ตัดยอด ถึง 7 วัน (เลยกำหนด 1-7 วัน)
-                            else if (diffDays < 0 && diffDays >= -7) {
-                                barColor = "from-[#fde047] to-[#f97316]";
-                                widthPct = "50%";
-                                warningHtml = `<div class="text-[11px] font-bold text-[#c2410c] mt-2 bg-[#fff7ed] p-2 rounded-lg border border-[#fed7aa]">🚨 แจ้งเตือน วันนี้ลูกค้ากำลังจะถูกตัดยอดโปรดส่งยอดภายในวันนี้เท่านั้น !</div>`;
-                            }
-                            // สเต็ป 3: วันที่ 8 - 14 หลังตัดยอด (เลยกำหนด 8-14 วัน)
-                            else if (diffDays < -7 && diffDays >= -14) {
-                                barColor = "from-[#fb7185] to-[#e11d48]";
-                                widthPct = "25%";
-                                warningHtml = `<div class="text-[11px] font-bold text-[#be123c] mt-2 bg-[#fff1f2] p-2 rounded-lg border border-[#fecdd3]">⚠️ แจ้งเตือนท่านถูกตัดยอดแล้ว โปรดต่อบัญชีจำนวน 100 บาท ( ไม่นับเป็นค่าส่งยอด ) ภายใน 7 วันหลังจากนี้</div>`;
-                            }
-                            // สเต็ป 4: เกิน 14 วันขึ้นไป หรือสถานะล็อกเครื่อง
-                            else if (diffDays < -14 || isLocked) {
-                                barColor = "from-[#ef4444] to-[#991b1b]";
-                                widthPct = "10%";
-                                warningHtml = `<div class="text-[11px] font-bold text-[#991b1b] mt-2 bg-[#fef2f2] p-2 rounded-lg border border-[#fecaca] glow-red-text">🚫 แจ้งเตือนบัญชีท่านถูกตัดยอดโดยสมบูรณ์โปรดเปิดบิลบัญชีใหม่</div>`;
-                            }
-
-                            let day = due.getDate(), month = due.getMonth() + 1, year = due.getFullYear();
-
-                            cooldownHtml = `
-                                <div class="mt-3 bg-[#fff9fa] border border-[#ffffff] rounded-xl p-3">
-                                    <div class="text-[12px] font-bold text-[#ff5277] mb-1.5 flex justify-between items-center">
-                                        <span>📅 วันตัดยอด: ${day}/${month}/${year}</span>
-                                        <span class="text-[11px] text-[#c75b80]">${timeRemainText}</span>
-                                    </div>
-                                    <div class="w-full h-3 bg-[#ffe5ed] rounded-full overflow-visible my-1.5 border border-[#ffffff]">
-                                        <div class="h-full bg-gradient-to-r ${barColor} rounded-full" style="width: ${widthPct};"></div>
-                                    </div>
-                                    ${warningHtml}
-                                </div>`;
-                        }
-                    }
-
-                    let badgeText = getCustomerBadge(badgePercent, isCompleted);
-
-                    resultBox.innerHTML = `
-                        <div class="info-card !bg-[#fffcf5] !border-[#ffffff]">
-                            <i class="fa-solid fa-receipt watermark-icon"></i>
-                            <div class="card-content-inner">
-                                <p class="mb-2">👤 <b>ชื่อลูกค้า:</b> ${data.name || '-'} <span class="text-[11px] bg-[#fff0f3] text-[#ff5277] font-bold px-2 py-0.5 rounded-full ml-1 border border-[#ffccd5]">${badgeText}</span></p>
-                                <p class="mb-3">🏷️ <b>ประเภท:</b> <span class="text-[#ff5277] font-bold">${data.type || '-'}</span> <span class="text-xs text-[#a86b81]">(${freq || 'ไม่ระบุรอบ'})</span></p>
-                                
-                                <div class="text-center bg-white border border-[#ffccd5] rounded-xl py-2 px-4 mb-3">
-                                    <span class="text-[12px] font-semibold">ยอดคงเหลือสุทธิ</span><br>
-                                    <span class="text-lg font-bold text-[#ff5277]">${balanceNum.toLocaleString()} ฿</span>
-                                </div>
-                                ${progressHtml}
-                                ${alertHtml}
-                                ${cooldownHtml}
-                            </div>
-                        </div>
-
-                        ${!isCompleted ? `
-                        <div id="upload-zone" class="info-card flex flex-col gap-3 !bg-white !p-4 relative">
-                            <p class="text-[13px] font-bold text-[#ff5277]">📤 แนบสลิปทดสอบ:</p>
-                            <input type="number" id="slip-amount" class="admin-input !mt-0" placeholder="ระบุจำนวนเงิน">
-                            <input type="file" id="slip-file" accept="image/*" class="admin-input !mt-0 text-[12px] py-2.5">
-                            <button id="btn-submit-slip" onclick="submitSlip()" class="btn-main mt-1">ส่งสลิปจำลอง</button>
-                        </div>
-                        <div id="slip-status" class="hidden-page mt-1 bg-[#fff0f3] border border-[#ffffff] rounded-xl p-3 text-center">
-                            <div class="text-[14px] font-bold text-[#ff5277]">ส่งสลิปจำลองเรียบร้อย! รอแอดมินอนุมัติ</div>
-                        </div>` : `
-                        <div class="bg-[#f0fdf4] border-2 border-[#bbf7d0] rounded-xl p-4 text-center">
-                            <div class="text-base font-bold text-[#16a34a] mb-1">🎊 ยินดีด้วยค่ะ คุณผ่อนครบตามสัญญาแล้ว!</div>
-                            <p class="text-xs text-[#15803d]">รอรับสินค้าหรือติดต่อแอดมินเพื่อเช็กเลขพัสดุได้เลยน้า 💖</p>
-                        </div>`}
-                    `;
-                    resultBox.classList.remove('hidden-page'); errorBox.classList.add('hidden-page');
-
-                    // ยิงพลุเมื่อผ่อนครบ
-                    if (isCompleted) {
-                        triggerCelebrationFireworks();
-                    }
-                } else {
-                    resultBox.classList.add('hidden-page'); errorBox.classList.remove('hidden-page');
-                }
-            } catch (e) { alert('เกิดข้อผิดพลาดในการเชื่อมต่อ'); } 
-            finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> ค้นหาข้อมูลจำลอง'; }
-        }
-
-        async function submitSlip() {
-            const amount = document.getElementById('slip-amount').value;
-            const fileInput = document.getElementById('slip-file');
-            if(!amount || !fileInput.files[0]) return alert('กรุณาระบุจำนวนเงินและแนบรูปสลิป');
-
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = async function() {
-                    const canvas = document.createElement('canvas');
-                    let width = img.width, height = img.height;
-                    if (width > 800) { height *= 800 / width; width = 800; }
-                    canvas.width = width; canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    const base64Image = canvas.toDataURL('image/jpeg', 0.6);
-                    
-                    await db.ref('pendingSlipsTest').push({
-                        id: currentCustomerId, amount: amount, imageUrl: base64Image,
-                        time: new Date().toLocaleTimeString('th-TH')
-                    });
-
-                    const uploadZone = document.getElementById('upload-zone');
-                    const stamp = document.createElement('i');
-                    stamp.className = 'fa-solid fa-stamp stamp-effect stamp-animate';
-                    uploadZone.appendChild(stamp);
-
-                    setTimeout(() => {
-                        uploadZone.classList.add('hidden-page');
-                        document.getElementById('slip-status').classList.remove('hidden-page');
-                        stamp.remove();
-                    }, 800);
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(fileInput.files[0]);
-        }
-
-        function listenToPendingSlips() {
-            db.ref('pendingSlipsTest').on('value', (snapshot) => {
-                const container = document.getElementById('admin-slips-container');
-                if(!container) return;
-                container.innerHTML = '';
-                const slips = snapshot.val();
-                if(!slips) { container.innerHTML = '<p class="text-center py-4 text-sm text-[#a86b81]">ไม่มีสลิปทดสอบค่ะ</p>'; return; }
-
-                Object.keys(slips).forEach(key => {
-                    const s = slips[key];
-                    container.innerHTML += `
-                        <div class="bg-white p-3.5 rounded-xl border border-[#ffffff] space-y-2 text-sm font-medium">
-                            <div class="flex justify-between"><span>รหัส: ${s.id}</span></div>
-                            <p class="text-[#059669]">💰 <b>ยอดโอน:</b> ${s.amount} ฿</p>
-                            <div class="flex gap-2">
-                                <button onclick="openSlipModal('${s.imageUrl}')" class="bg-blue-400 text-white px-3 py-2 rounded-xl w-full">ดูสลิป</button>
-                                <button onclick="approveSlipWithFee('${key}', '${s.id}', ${s.amount})" class="bg-emerald-500 text-white px-3 py-2 rounded-xl w-full" id="btn-approve-${key}">✅ อนุมัติ</button>
-                                <button onclick="rejectSlip('${key}')" class="bg-rose-400 text-white px-3 py-2 rounded-xl w-full">❌ ลบ</button>
-                            </div>
-                        </div>`;
-                });
-            });
-        }
-
-        async function approveSlipWithFee(dbKey, custId, baseAmount) {
-            if(!confirm(`ยืนยันการอนุมัติยอดจำลอง ${baseAmount} บาท ให้รหัส ${custId}?`)) return;
-            
-            const btn = document.getElementById(`btn-approve-${dbKey}`);
-            if(btn) { btn.disabled = true; btn.innerHTML = "กำลังโหลด..."; }
-
-            try {
-                const response = await fetch(scriptUrl, {
-                    method: 'POST',
-                    redirect: 'follow',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'approveSlip', id: custId, amount: baseAmount, adminId: "TEST_ADMIN" })
-                });
-                
-                const res = await response.json();
-                if(res && res.success) {
-                    alert('✅ อนุมัติสำเร็จ! ยอดและวันตัดยอดอัปเดตลง Sheet ทดสอบแล้ว');
-                    await db.ref('pendingSlipsTest/' + dbKey).remove();
-                } else { 
-                    alert('พบปัญหาจากระบบชีต: ' + (res.error || 'ไม่ทราบสาเหตุ')); 
-                    if(btn) { btn.disabled = false; btn.innerHTML = "✅ อนุมัติ"; }
-                }
-            } catch (err) {
-                alert('เกิดข้อผิดพลาดในการเชื่อมต่อ (อาจเกิดจาก CORS หรือฝั่งชีต): ' + err.message);
-                if(btn) { btn.disabled = false; btn.innerHTML = "✅ อนุมัติ"; }
-            }
-        }
-
-        async function rejectSlip(dbKey) {
-            if(confirm(`ลบสลิปทดสอบนี้ทิ้ง?`)) db.ref('pendingSlipsTest/' + dbKey).remove();
-        }
-
-        async function checkPassword() {
-            const adminIdInput = document.getElementById('admin-id-input').value.trim();
-            if (!adminIdInput) return alert('กรอกรหัสแอดมิน');
-            closeModals();
-            document.getElementById('page-1').classList.add('hidden-page');
-            document.getElementById('admin-full-page').classList.remove('hidden-page');
-            switchAdminTab(1);
-        }
-        function backToMainFromAdmin() {
-            document.getElementById('admin-full-page').classList.add('hidden-page');
-            document.getElementById('page-1').classList.remove('hidden-page');
-        }
-    </script>
+document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.t)})});
+document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.go)})});
+$("chips").addEventListener("click",function(e){var f=e.target.dataset.f;if(f){filter=f;renderShop()}});
+$("go").addEventListener("click",showRepair);
+$("ph").addEventListener("keydown",function(e){if(e.key==="Enter")showRepair()});
+var rating=5;
+function setStars(n){rating=n;$("starpick").innerHTML=[1,2,3,4,5].map(function(i){return '<button type="button" data-s="'+i+'" aria-label="'+i+' ดาว">'+(i<=n?'★':'☆')+'</button>'}).join("")}
+$("starpick").addEventListener("click",function(e){var s=e.target.dataset.s;if(s)setStars(Number(s))});
+setStars(5);
+function rvMsg(t,bad){var m=$("rvmsg");m.className=bad?"err":"hint";m.textContent=t}
+$("rvsend").addEventListener("click",function(){
+  var job=$("rvjob").value.trim().toUpperCase(), p4=$("rvph").value.trim(), name=$("rvname").value.trim(), text=$("rvtext").value.trim();
+  if(!name||!text) return rvMsg("กรอกชื่อและรีวิวให้ครบ",true);
+  findJob(job,p4,function(me){
+    if(!me) return rvMsg("ไม่พบงานนี้ ตรวจเลขงานและเบอร์ 4 ตัวท้ายอีกครั้ง",true);
+    if(STEPS.indexOf(me.status)<FINISHED) return rvMsg("รีวิวได้เมื่องานซ่อมเสร็จแล้ว",true);
+    var rec={name:name,stars:rating,text:text,job:me.job,phone4:p4};
+    function done(msg,bad){
+      if(!bad) ["rvname","rvjob","rvph","rvtext"].forEach(function(k){$(k).value=""});
+      rvMsg(msg,bad);
+    }
+    if(LIVE){
+      fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)}).then(function(x){return x.json()}).then(function(r){
+        done(r&&r.ok?"ขอบคุณครับ รีวิวจะแสดงหลังร้านตรวจสอบ":(r&&r.msg)||"ส่งไม่สำเร็จ ลองใหม่อีกครั้ง",!(r&&r.ok));
+      }).catch(function(){done("ส่งไม่สำเร็จ ลองใหม่อีกครั้ง",true)});
+    } else {
+      DATA.reviews.unshift(rec); render(); done("ขอบคุณสำหรับรีวิว",false);
+    }
+  });
+});
+function est(){
+  var b=Number($("eb").value), sel=picked("eiList"), el=$("est");
+  if(!sel.length){el.innerHTML='<span class="hint">เลือกอาการอย่างน้อย 1 ข้อ เลือกได้หลายข้อ</span>';return}
+  var sum=0, rows=[], ask=[], times=[];
+  sel.forEach(function(i){
+    var p=PRICES[i], v=Number(p[1][b])||0;
+    if(v>0){sum+=v; rows.push('<div class="row"><span>'+esc(p[0])+'</span><span>'+baht(v)+'</span></div>')} else ask.push(esc(p[0]));
+    if(p[2]) times.push(esc(p[0])+': '+esc(p[2]));
+  });
+  var disc=sel.length>1?MULTI:0, lo=Math.round(sum*(1-disc/100)/10)*10, hi=Math.round(lo*(1+BUF/100)/10)*10, h=rows.join("");
+  if(sum>0) h+='<div class="row"><span><strong>รวมโดยประมาณ</strong>'+(disc>0?' (ลด '+disc+'%)':'')+'</span><span class="price">'+lo.toLocaleString("th-TH")+'–'+hi.toLocaleString("th-TH")+' บาท</span></div>';
+  if(ask.length) h+='<div class="hint">ร้านประเมินหลังตรวจเช็ก (ยังไม่รวมในราคา): '+ask.join(", ")+'</div>';
+  if(times.length) h+='<div class="hint">เวลาโดยประมาณ — '+times.join(" · ")+'</div>';
+  var dp=depositFor(sel); if(dp>0) h+='<div class="hint">ต้องมัดจำตอนจอง '+baht(dp)+'</div>';
+  el.innerHTML=h+'<div class="hint">ราคาจริงแจ้งหลังตรวจเช็ก</div>';
+}
+$("eb").addEventListener("change",est);
+$("q").addEventListener("input",renderShop);$("sortby").addEventListener("change",renderShop);
+function siteBase(){return (SITE_URL&&!/YOUR-SITE/i.test(SITE_URL))?SITE_URL.replace(/\/+$/,"")+"/":location.origin+location.pathname}
+function bankOk(){return BANK.acct&&!/x{3,}/i.test(BANK.acct)}
+function walletOk(){return BANK.wallet&&!/x{3,}/i.test(BANK.wallet)}
+function crc16(s){var c=0xFFFF;for(var i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(var j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF}return("0000"+c.toString(16).toUpperCase()).slice(-4)}
+// ดัดแปลง QR พร้อมเพย์แบบไม่ระบุยอด ให้ใส่ยอดมัดจำ แล้วคำนวณ CRC ใหม่
+function payPayload(base,amt){
+  var t=[],i=0,out=[];
+  while(i<base.length){var len=parseInt(base.substr(i+2,2),10);t.push([base.substr(i,2),base.substr(i+4,len)]);i+=4+len}
+  t.forEach(function(x){
+    if(x[0]==="63"||x[0]==="54") return;
+    if(x[0]==="01") x=["01","12"];
+    out.push(x);
+    if(x[0]==="53") out.push(["54",Number(amt).toFixed(2)]);
+  });
+  var body=out.map(function(x){return x[0]+("0"+x[1].length).slice(-2)+x[1]}).join("")+"6304";
+  return body+crc16(body);
+}
+function buildChecks(id,cb){
+  var el=$(id);
+  el.innerHTML=PRICES.map(function(p,i){return '<label class="ck"><input type="checkbox" value="'+i+'"><span>'+esc(p[0])+'</span></label>'}).join("");
+  el.onchange=cb;
+}
+function picked(id){return Array.prototype.map.call(document.querySelectorAll("#"+id+" input:checked"),function(x){return Number(x.value)})}
+function depositFor(sel){var d=0;sel.forEach(function(i){var v=Number(PRICES[i][3])||0;d=DEPRULE==="sum"?d+v:Math.max(d,v)});return d}
+function updateDep(){
+  var el=$("bkdep"), d=depositFor(picked("bkList"));
+  if(d>0){el.hidden=false;el.innerHTML='อาการที่เลือกต้องมัดจำ <strong class="price">'+baht(d)+'</strong> ตอนจองคิว (แสดงเลขบัญชีหลังจอง)'}else{el.hidden=true}
+}
+function depositHTML(job,dep,sfx){
+  var h='<div class="card" style="margin:0 0 12px"><h2>มัดจำ '+baht(dep)+'</h2>';
+  if(BANK.qr) h+='<div style="text-align:center;margin-bottom:6px"><div id="payqr'+sfx+'" style="display:inline-block;background:#fff;padding:10px;border-radius:10px"></div><div class="hint">สแกนจ่ายผ่านแอปธนาคาร ใส่ยอด '+baht(dep)+' ให้แล้ว</div></div>';
+  if(bankOk()) h+='<div class="row"><span>'+esc(BANK.name)+'</span><span><strong>'+esc(BANK.acct)+'</strong></span></div><button class="btn2" id="cpacct'+sfx+'" style="width:100%;margin-bottom:8px;background:transparent">คัดลอกเลขบัญชี</button>';
+  if(walletOk()) h+='<div class="row"><span>TrueMoney Wallet</span><span><strong>'+esc(BANK.wallet)+'</strong></span></div><button class="btn2" id="cpwallet'+sfx+'" style="width:100%;margin-bottom:8px;background:transparent">คัดลอกเบอร์ Wallet</button>';
+  if(bankOk()||walletOk()) h+='<div class="row"><span>ชื่อบัญชี</span><span>'+esc(BANK.holder)+'</span></div>';
+  if(!bankOk()&&!walletOk()&&!BANK.qr) h+='<div class="hint">ร้านจะแจ้งเลขบัญชีให้ทางไลน์</div>';
+  return h+'<a class="btn" id="slip'+sfx+'" target="_blank" rel="noopener">ส่งสลิปทางไลน์</a>'+(BANK.note?'<div class="hint">'+esc(BANK.note)+'</div>':'')+'</div>';
+}
+function wireDeposit(job,dep,sfx){
+  $("slip"+sfx).href="https://line.me/R/oaMessage/"+encodeURI(LINE_ID)+"/?"+encodeURIComponent("ส่งสลิปมัดจำ งาน "+job+" ยอด "+dep+" บาท");
+  function cp(id,val){var b=$(id);if(b)b.addEventListener("click",function(){try{navigator.clipboard.writeText(String(val).replace(/[^0-9]/g,""));b.textContent="คัดลอกแล้ว"}catch(e){}})}
+  cp("cpacct"+sfx,BANK.acct); cp("cpwallet"+sfx,BANK.wallet);
+  var q=$("payqr"+sfx);
+  if(q){ if(window.QRCode){try{new QRCode(q,{text:payPayload(BANK.qr,dep),width:200,height:200,correctLevel:QRCode.CorrectLevel.M})}catch(e){q.style.display="none"}} else q.style.display="none"; }
+}
+function showBooked(r){
+  var link=siteBase()+"?job="+encodeURIComponent(r.job)+"&p="+encodeURIComponent(r.phone4), dep=Number(r.deposit)||0;
+  var h='<div class="q" style="display:block;text-align:center"><p>รหัสงานของคุณ</p><div style="font-family:Mitr,Prompt,sans-serif;font-size:42px;line-height:1.15">'+esc(r.job)+'</div><p>เบอร์ท้าย 4 ตัว: '+esc(r.phone4)+(r.locked?' · รอชำระมัดจำเพื่อยืนยันคิว':' · คิวที่ '+r.queue+(r.ahead>0?' (อีก '+r.ahead+' คิว)':''))+'</p></div>'
+   +'<div style="text-align:center;margin:14px 0"><div id="bkqr" style="display:inline-block;background:#fff;padding:10px;border-radius:10px"></div><div class="hint">'+(r.locked?'แคปหน้าจอนี้เก็บไว้ ชำระมัดจำแล้วสแกน QR นี้เพื่อดูสถานะงาน':'แคปหน้าจอนี้เก็บไว้ หรือสแกน QR เพื่อเปิดสถานะงาน')+'</div></div>';
+  if(dep>0) h+=depositHTML(r.job,dep,"b");
+  h+='<button class="btn" id="bkgo" style="margin-top:0">ดูสถานะงานของฉัน</button>';
+  $("bkform").hidden=true; $("bkdone").innerHTML=h; $("bkdone").hidden=false;
+  try{localStorage.setItem("ahtao_job",JSON.stringify({j:r.job,p:r.phone4}))}catch(e){}
+  if(window.QRCode){try{new QRCode($("bkqr"),{text:link,width:176,height:176,correctLevel:QRCode.CorrectLevel.M})}catch(e){$("bkqr").style.display="none"}} else {$("bkqr").style.display="none"}
+  if(dep>0) wireDeposit(r.job,dep,"b");
+  $("bkgo").addEventListener("click",function(){$("job").value=r.job;$("ph").value=r.phone4;go("repair");showRepair()});
+  window.scrollTo(0,0);
+}
+$("bkbtn").addEventListener("click",function(){
+  var n=$("bkname").value.trim(), ph=$("bkphone").value.replace(/\D/g,""), m=$("bkmodel").value.trim(), sel=picked("bkList"), d=$("bkdate").value, msg=$("bkmsg"), btn=$("bkbtn");
+  if(!n||!m||ph.length<9||ph.length>10){msg.textContent="กรอกชื่อ เบอร์โทร (9–10 หลัก) และรุ่นมือถือให้ครบ";return}
+  if(!sel.length){msg.textContent="เลือกอาการอย่างน้อย 1 ข้อ";return}
+  msg.textContent="";
+  var names=sel.map(function(i){return PRICES[i][0]});
+  var rec={action:"booking",name:n,phone:ph,model:m,issues:names,date:d};
+  btn.disabled=true; btn.textContent="กำลังจอง...";
+  function fail(t){btn.disabled=false;btn.textContent="จองคิว";msg.textContent=t||"จองไม่สำเร็จ ลองใหม่อีกครั้ง หรือทักไลน์ร้าน"}
+  if(LIVE){
+    fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)}).then(function(x){return x.json()}).then(function(r){if(r&&r.ok) showBooked(r); else fail(r&&r.msg)}).catch(function(){fail()});
+  } else {
+    var act=DATA.repairs.filter(function(r){return holds(r)}).length, dp=depositFor(sel), nj="R-"+(1047+Math.floor(Math.random()*40));
+    DATA.repairs.push({job:nj,phone4:ph.slice(-4),model:m,issue:names.join(" + "),status:"จองคิว",queue:act+2,price:0,deposit:dp,paid:false,appt:d});
+    showBooked({ok:true,job:nj,phone4:ph.slice(-4),queue:act+1,ahead:act,deposit:dp,locked:LOCK&&dp>0});
+  }
+});
+function queueChip(){
+  var n=LIVE?QCOUNT:DATA.repairs.filter(function(r){return holds(r)}).length, el=$("qchip");
+  if(n===null||n===undefined){el.hidden=true;return}
+  el.textContent=n>0?"คิวรอตอนนี้ "+n+" คิว":"ตอนนี้ไม่มีคิวรอ";
+  el.hidden=false;
+}
+function applyCopy(){
+  function tx(id,k){ if(COPY[k]&&$(id)) $(id).textContent=COPY[k]; }
+  function ml(id,k){ if(COPY[k]&&$(id)) $(id).innerHTML=esc(COPY[k]).replace(/\r?\n/g,"<br>"); }
+  var w=SHOP_NAME.trim().split(/\s+/); $("bn1").textContent=w.shift(); $("bn2").textContent=w.join(" "); $("bnmb").textContent=SHOP_NAME;
+  document.title=SHOP_NAME+" – รับซ่อมมือถือ เช็กคิวออนไลน์";
+  ml("heroT","hero_title"); ml("heroS","hero_sub");
+  tx("st1l","stat1_label"); tx("st2v","stat2_value"); tx("st2l","stat2_label"); tx("st3l","stat3_label");
+  tx("fastT","fast_title"); tx("fastAt","fast_a_time"); tx("fastAd","fast_a_desc"); tx("fastBt","fast_b_time"); tx("fastBd","fast_b_desc"); tx("fastN","fast_note");
+  for(var i=1;i<=4;i++){ tx("hw"+i,"step"+i); tx("hg"+i,"guide"+i); }
+  tx("guideCheck","guide_check");
+  if(String(COPY.fast_show||"TRUE").toUpperCase()==="FALSE") $("fastCard").hidden=true;
+}
+function applyShop(){
+  if(SHOW_SHOP) return;
+  document.querySelectorAll('[data-t="shop"],[data-go="shop"]').forEach(function(e){e.remove()});
+  var n=document.querySelector("nav"); if(n) n.style.setProperty("--cols","4");
+}
+function renderContact(){
+  $("statjobs").textContent=SHOP.jobs;
+  if(SHOP.ann){$("ann").textContent=SHOP.ann;$("ann").hidden=false}
+  buildChecks("eiList",est); est();
+  try{var sv=JSON.parse(localStorage.getItem("ahtao_job")||"null");if(sv){$("job").value=sv.j;$("ph").value=sv.p;showRepair()}}catch(e){}
+  try{var qs=new URLSearchParams(location.search),dj=qs.get("job"),dp=qs.get("p");
+    if(dj&&dp){$("job").value=dj;$("ph").value=dp;go("repair");showRepair();history.replaceState(null,"",location.pathname)}}catch(e){}
+  $("c-hours").textContent=SHOP.hours; $("c-addr").textContent=SHOP.address;
+  $("c-tel").href="tel:"+SHOP.phone.replace(/[^0-9+]/g,"");
+  $("c-line").href=LINE_URL;
+  $("h-tel").href=$("c-tel").href; $("h-line").href=$("c-line").href;
+  if(SHOP.map){$("c-map").href=SHOP.map;$("c-map").hidden=false}
+  $("statwar").textContent=WAR+" วัน";
+  applyCopy(); applyShop(); openNow(); queueChip(); if(LIVE) $("demohint").hidden=true;
+  buildChecks("bkList",updateDep); updateDep(); $("bk-line").href=LINE_URL;
+  $("faq").innerHTML=FAQ.map(function(f){return '<details><summary>'+esc(f.question)+'</summary><p>'+esc(f.answer)+'</p></details>'}).join("");
+  $("foot").textContent=SHOP_NAME+" · "+SHOP.hours+" · โทร "+SHOP.phone;
+}
+load().then(function(){render();renderContact()});
+</script>
 </body>
 </html>
